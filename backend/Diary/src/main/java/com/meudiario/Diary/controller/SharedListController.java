@@ -5,6 +5,8 @@ import com.meudiario.Diary.dto.SharedListItemRequest;
 import com.meudiario.Diary.dto.SharedListItemResponse;
 import com.meudiario.Diary.dto.SharedListRequest;
 import com.meudiario.Diary.dto.SharedListResponse;
+import com.meudiario.Diary.dto.UpdateSharedListItemRequest;
+import com.meudiario.Diary.dto.UpdateSharedListRequest;
 import com.meudiario.Diary.service.SharedListService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -62,5 +64,26 @@ public class SharedListController {
     @GetMapping("/{listId}/history")
     public ResponseEntity<List<SharedListHistoryResponse>> getHistory(@PathVariable Long listId, @RequestParam int userId) {
         return ResponseEntity.ok(sharedListService.getHistory(listId, userId));
+    }
+
+    @GetMapping("/{listId}")
+    public ResponseEntity<SharedListResponse> getList(@PathVariable Long listId, @RequestParam int userId) {
+        return ResponseEntity.ok(sharedListService.getList(listId, userId));
+    }
+
+    @PutMapping("/{listId}")
+    public ResponseEntity<SharedListResponse> updateList(@PathVariable Long listId, @RequestBody UpdateSharedListRequest request) {
+        return ResponseEntity.ok(sharedListService.updateList(listId, request));
+    }
+
+    @DeleteMapping("/{listId}")
+    public ResponseEntity<Void> deleteList(@PathVariable Long listId, @RequestParam int userId) {
+        sharedListService.deleteList(listId, userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/items/{itemId}")
+    public ResponseEntity<SharedListItemResponse> updateItem(@PathVariable Long itemId, @RequestBody UpdateSharedListItemRequest request) {
+        return ResponseEntity.ok(sharedListService.updateItem(itemId, request));
     }
 }

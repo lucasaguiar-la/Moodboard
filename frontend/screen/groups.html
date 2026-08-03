@@ -29,7 +29,7 @@
                         <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#joinGroupModal">
                             <i class="bi bi-box-arrow-in-right"></i> Entrar em grupo
                         </button>
-                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createGroupModal">
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createGroupModal" @click="openCreateGroup">
                             <i class="bi bi-plus-lg"></i> Criar grupo
                         </button>
                     </div>
@@ -52,7 +52,17 @@
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-start">
                                         <h5 class="card-title mb-1">{{ group.name }}</h5>
-                                        <i class="bi bi-people-fill text-primary" style="font-size: 1.5rem;"></i>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <template v-if="group.ownerId === parseInt(userId)">
+                                                <button class="btn btn-sm btn-outline-secondary py-0" @click.stop.prevent="openEditGroup(group)">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger py-0" @click.stop.prevent="deleteGroup(group.id)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </template>
+                                            <i class="bi bi-people-fill text-primary" style="font-size: 1.5rem;"></i>
+                                        </div>
                                     </div>
                                     <p class="text-muted mb-0 small">
                                         {{ group.memberCount }} {{ group.memberCount === 1 ? 'membro' : 'membros' }}
@@ -70,9 +80,9 @@
         <div class="modal fade" id="createGroupModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <form @submit.prevent="createGroup">
+                    <form @submit.prevent="saveGroup">
                         <div class="modal-header">
-                            <h5 class="modal-title">Novo Grupo</h5>
+                            <h5 class="modal-title">{{ editingGroupId ? 'Editar Grupo' : 'Novo Grupo' }}</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                         </div>
                         <div class="modal-body">
@@ -81,7 +91,7 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Criar</button>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {{ editingGroupId ? 'Salvar' : 'Criar' }}</button>
                         </div>
                     </form>
                 </div>

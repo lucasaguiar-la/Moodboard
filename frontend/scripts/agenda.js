@@ -9,6 +9,7 @@ new Vue({
         selectedDay: null,
         newEventTitle: '',
         newEventTime: '',
+        editingEventId: null,
         userId: null,
         errorMessage: ''
     },
@@ -177,6 +178,49 @@ new Vue({
             this.selectedDay = cell;
             this.newEventTitle = '';
             this.newEventTime = '';
+            this.editingEventId = null;
+        },
+        openAddEvent() {
+            this.editingEventId = null;
+            this.newEventTitle = '';
+            this.newEventTime = '';
+        },
+        openEditEvent(event) {
+            this.editingEventId = event.id;
+            this.newEventTitle = event.title;
+            this.newEventTime = event.eventTime ? event.eventTime.substring(0, 5) : '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('addEventModal')).show();
+        },
+        closeEventModal() {
+            this.editingEventId = null;
+            this.newEventTitle = '';
+            this.newEventTime = '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('addEventModal')).hide();
+        },
+        saveEvent() {
+            if (this.editingEventId) {
+                fetch(`/api/events/${this.editingEventId}`, {
+                    method: 'PUT',
+                    headers: this.getAuthHeaders(),
+                    body: JSON.stringify({
+                        title: this.newEventTitle.trim(),
+                        description: null,
+                        eventDate: this.selectedDay.dateStr,
+                        eventTime: this.newEventTime || null
+                    })
+                })
+                .then(res => this.handleFetch(res))
+                .then(res => res.json())
+                .then(updated => {
+                    const list = this.eventsByDate[this.selectedDay.dateStr] || [];
+                    const idx = list.findIndex(e => e.id === updated.id);
+                    if (idx !== -1) list.splice(idx, 1, updated);
+                    this.closeEventModal();
+                })
+                .catch(err => { this.errorMessage = err.message; });
+            } else {
+                this.addEvent();
+            }
         },
         addEvent() {
             if (!this.selectedDay || !this.newEventTitle.trim()) return;
@@ -202,9 +246,7 @@ new Vue({
                 // Refresh selected day to reflect new event
                 const updatedCell = this.calendarDays.find(c => c.dateStr === dateStr);
                 if (updatedCell) this.selectedDay = updatedCell;
-                this.newEventTitle = '';
-                this.newEventTime = '';
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('addEventModal')).hide();
+                this.closeEventModal();
             })
             .catch(err => { this.errorMessage = err.message; });
         },

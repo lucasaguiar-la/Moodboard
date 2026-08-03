@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
-import java.time.ZoneId;
 
 @Service
 public class WaterIntakeService {
@@ -22,24 +21,22 @@ public class WaterIntakeService {
     @Autowired
     private UserRepository userRepository;
 
-    public WaterResponse getTodayCount(int userId) {
+    public WaterResponse getCount(int userId, LocalDate date) {
         userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + userId));
-        LocalDate today = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
-        return waterIntakeRepository.findByUser_IdAndDate(userId, today)
+        return waterIntakeRepository.findByUser_IdAndDate(userId, date)
                 .map(w -> new WaterResponse(w.getId(), w.getDate(), w.getQuantity()))
-                .orElse(new WaterResponse(null, today, 0));
+                .orElse(new WaterResponse(null, date, 0));
     }
 
-    public WaterResponse incrementToday(int userId) {
+    public WaterResponse increment(int userId, LocalDate date) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + userId));
-        LocalDate today = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
-        WaterIntake intake = waterIntakeRepository.findByUser_IdAndDate(userId, today)
+        WaterIntake intake = waterIntakeRepository.findByUser_IdAndDate(userId, date)
                 .orElseGet(() -> {
                     WaterIntake w = new WaterIntake();
                     w.setUser(user);
-                    w.setDate(today);
+                    w.setDate(date);
                     w.setQuantity(0);
                     return w;
                 });
@@ -48,14 +45,13 @@ public class WaterIntakeService {
         return new WaterResponse(saved.getId(), saved.getDate(), saved.getQuantity());
     }
 
-    public WaterResponse decrementToday(int userId) {
-        LocalDate today = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
-        WaterIntake intake = waterIntakeRepository.findByUser_IdAndDate(userId, today).orElse(null);
+    public WaterResponse decrement(int userId, LocalDate date) {
+        WaterIntake intake = waterIntakeRepository.findByUser_IdAndDate(userId, date).orElse(null);
         if (intake == null || intake.getQuantity() <= 1) {
             if (intake != null) {
                 waterIntakeRepository.delete(intake);
             }
-            return new WaterResponse(null, today, 0);
+            return new WaterResponse(null, date, 0);
         }
         intake.setQuantity(intake.getQuantity() - 1);
         WaterIntake saved = waterIntakeRepository.save(intake);

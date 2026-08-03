@@ -13,4 +13,5 @@ public class GroupResponse {
     private String inviteCode;
     private LocalDateTime createdAt;
     private int memberCount;
+    private int ownerId;
 }

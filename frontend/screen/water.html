@@ -32,7 +32,12 @@
 
                 <div class="card shadow-sm mb-4">
                     <div class="card-body text-center">
-                        <h5 class="card-title mb-3">Garrafas hoje</h5>
+                        <h5 class="card-title mb-3">{{ bottleCardTitle }}</h5>
+
+                        <div class="mb-3">
+                            <input type="date" class="form-control form-control-sm mx-auto" style="max-width: 180px;"
+                                   v-model="selectedDate" :max="todayStr">
+                        </div>
 
                         <svg viewBox="0 0 100 200" width="110" height="220" class="mb-3">
                             <defs>

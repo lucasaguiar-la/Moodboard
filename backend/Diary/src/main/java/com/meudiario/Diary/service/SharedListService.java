@@ -5,6 +5,8 @@ import com.meudiario.Diary.dto.SharedListItemRequest;
 import com.meudiario.Diary.dto.SharedListItemResponse;
 import com.meudiario.Diary.dto.SharedListRequest;
 import com.meudiario.Diary.dto.SharedListResponse;
+import com.meudiario.Diary.dto.UpdateSharedListItemRequest;
+import com.meudiario.Diary.dto.UpdateSharedListRequest;
 import com.meudiario.Diary.model.Group;
 import com.meudiario.Diary.model.SharedList;
 import com.meudiario.Diary.model.SharedListItem;
@@ -90,6 +92,47 @@ public class SharedListService {
         assertMember(item.getSharedList().getGroup().getId(), userId);
         completionRepository.deleteAll(completionRepository.findByItem_Id(itemId));
         itemRepository.delete(item);
+    }
+
+    public SharedListItemResponse updateItem(Long itemId, UpdateSharedListItemRequest request) {
+        SharedListItem item = itemRepository.findById(itemId)
+                .orElseThrow(() -> new RuntimeException("Item não encontrado com o id: " + itemId));
+        assertMember(item.getSharedList().getGroup().getId(), request.getUserId());
+        item.setTitle(request.getTitle());
+        itemRepository.save(item);
+        boolean completedToday = completionRepository.existsByItem_IdAndCompletedDate(itemId, LocalDate.now());
+        return new SharedListItemResponse(item.getId(), item.getTitle(), item.getCreatedAt(), completedToday);
+    }
+
+    public SharedListResponse getList(Long listId, int userId) {
+        SharedList list = getListOrThrow(listId);
+        assertMember(list.getGroup().getId(), userId);
+        return new SharedListResponse(list.getId(), list.getName(), list.getCreatedAt());
+    }
+
+    public SharedListResponse updateList(Long listId, UpdateSharedListRequest request) {
+        SharedList list = getListOrThrow(listId);
+        assertMember(list.getGroup().getId(), request.getUserId());
+        list.setName(request.getName());
+        sharedListRepository.save(list);
+        return new SharedListResponse(list.getId(), list.getName(), list.getCreatedAt());
+    }
+
+    public void deleteList(Long listId, int userId) {
+        SharedList list = getListOrThrow(listId);
+        assertMember(list.getGroup().getId(), userId);
+        deleteListCascade(list);
+    }
+
+    public void deleteAllForGroup(Long groupId) {
+        sharedListRepository.findByGroup_Id(groupId).forEach(this::deleteListCascade);
+    }
+
+    private void deleteListCascade(SharedList list) {
+        List<SharedListItem> items = itemRepository.findBySharedList_Id(list.getId());
+        items.forEach(item -> completionRepository.deleteAll(completionRepository.findByItem_Id(item.getId())));
+        itemRepository.deleteAll(items);
+        sharedListRepository.delete(list);
     }
 
     public void completeItem(Long itemId, int userId) {

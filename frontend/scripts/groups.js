@@ -5,6 +5,7 @@ new Vue({
         userId: null,
         newGroupName: '',
         joinCode: '',
+        editingGroupId: null,
         errorMessage: ''
     },
     created() {
@@ -42,6 +43,37 @@ new Vue({
                 .then(data => { this.groups = data; })
                 .catch(err => { this.errorMessage = err.message; });
         },
+        openCreateGroup() {
+            this.editingGroupId = null;
+            this.newGroupName = '';
+        },
+        openEditGroup(group) {
+            this.editingGroupId = group.id;
+            this.newGroupName = group.name;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('createGroupModal')).show();
+        },
+        saveGroup() {
+            if (!this.newGroupName.trim()) return;
+            if (this.editingGroupId) {
+                fetch(`/api/groups/${this.editingGroupId}`, {
+                    method: 'PUT',
+                    headers: this.getAuthHeaders(),
+                    body: JSON.stringify({ name: this.newGroupName.trim(), userId: parseInt(this.userId) })
+                })
+                    .then(res => this.handleFetch(res))
+                    .then(res => res.json())
+                    .then(updated => {
+                        const idx = this.groups.findIndex(g => g.id === updated.id);
+                        if (idx !== -1) this.groups.splice(idx, 1, updated);
+                        this.newGroupName = '';
+                        this.editingGroupId = null;
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('createGroupModal')).hide();
+                    })
+                    .catch(err => { this.errorMessage = err.message; });
+            } else {
+                this.createGroup();
+            }
+        },
         createGroup() {
             if (!this.newGroupName.trim()) return;
             fetch('/api/groups', {
@@ -55,6 +87,18 @@ new Vue({
                     this.groups.push(created);
                     this.newGroupName = '';
                     bootstrap.Modal.getOrCreateInstance(document.getElementById('createGroupModal')).hide();
+                })
+                .catch(err => { this.errorMessage = err.message; });
+        },
+        deleteGroup(id) {
+            if (!confirm('Deseja excluir este grupo? Todas as listas e itens serão apagados.')) return;
+            fetch(`/api/groups/${id}?userId=${this.userId}`, {
+                method: 'DELETE',
+                headers: this.getAuthHeaders()
+            })
+                .then(res => this.handleFetch(res))
+                .then(() => {
+                    this.groups = this.groups.filter(g => g.id !== id);
                 })
                 .catch(err => { this.errorMessage = err.message; });
         },

@@ -39,6 +39,10 @@ public class NoteService {
             newNote.setMoods(moodTagRepository.findAllById(noteRequest.getMoodIds()));
         }
 
+        if (noteRequest.getCreatedAt() != null) {
+            newNote.setCreatedAt(noteRequest.getCreatedAt());
+        }
+
         return noteRepository.save(newNote);
     }
 

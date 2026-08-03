@@ -3,7 +3,8 @@ new Vue({
     data: {
         newNote: {
             text: '',
-            mood: 'neutro'
+            mood: 'neutro',
+            date: ''
         },
         moods: [
             { value: 'feliz',    icon: 'bi-emoji-smile' },
@@ -29,14 +30,21 @@ new Vue({
             window.location.href = 'login.html';
             return;
         }
+        this.newNote.date = this.todayStr;
         const draftText = localStorage.getItem('noteDraftText');
         if (draftText) this.newNote.text = draftText;
         const draftMood = localStorage.getItem('noteDraftMood');
         if (draftMood) this.newNote.mood = draftMood;
+        const draftDate = localStorage.getItem('noteDraftDate');
+        if (draftDate) this.newNote.date = draftDate;
         this.loadMoods();
         this.loadNotes();
     },
     computed: {
+        todayStr() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        },
         filteredNotes() {
             const list = this.moodFilter === 'todos'
                 ? this.notes
@@ -54,6 +62,9 @@ new Vue({
         },
         'newNote.mood'(value) {
             localStorage.setItem('noteDraftMood', value);
+        },
+        'newNote.date'(value) {
+            localStorage.setItem('noteDraftDate', value);
         }
     },
     methods: {
@@ -104,11 +115,16 @@ new Vue({
             if (!this.newNote.text) return;
 
             const moodId = this.moodTagsMap[this.newNote.mood];
+            const now = new Date();
+            const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            const [y, m, d] = this.newNote.date.split('-');
+            const chosenDate = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
             const payload = {
-                title: new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }),
+                title: chosenDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }),
                 content: this.newNote.text,
                 userId: parseInt(this.userId),
-                moodIds: moodId ? [moodId] : []
+                moodIds: moodId ? [moodId] : [],
+                createdAt: `${this.newNote.date}T${time}`
             };
 
             fetch(`/api/notes`, {
@@ -122,8 +138,10 @@ new Vue({
                 this.notes.push(savedNote);
                 this.newNote.text = '';
                 this.newNote.mood = 'neutro';
+                this.newNote.date = this.todayStr;
                 localStorage.removeItem('noteDraftText');
                 localStorage.removeItem('noteDraftMood');
+                localStorage.removeItem('noteDraftDate');
             })
             .catch(err => { this.errorMessage = err.message; });
         },

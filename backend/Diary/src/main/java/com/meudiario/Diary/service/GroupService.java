@@ -4,6 +4,7 @@ import com.meudiario.Diary.dto.CreateGroupRequest;
 import com.meudiario.Diary.dto.GroupMemberResponse;
 import com.meudiario.Diary.dto.GroupResponse;
 import com.meudiario.Diary.dto.JoinGroupRequest;
+import com.meudiario.Diary.dto.UpdateGroupRequest;
 import com.meudiario.Diary.model.Group;
 import com.meudiario.Diary.model.GroupMember;
 import com.meudiario.Diary.model.User;
@@ -12,6 +13,7 @@ import com.meudiario.Diary.repository.GroupRepository;
 import com.meudiario.Diary.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -27,6 +29,9 @@ public class GroupService {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private SharedListService sharedListService;
 
     public List<GroupResponse> getGroupsForUser(int userId) {
         return groupMemberRepository.findByUser_Id(userId).stream()
@@ -79,16 +84,53 @@ public class GroupService {
         return groupMemberRepository.findMembersByGroupId(groupId);
     }
 
+    public GroupResponse updateGroup(Long groupId, UpdateGroupRequest request) {
+        assertOwner(groupId, request.getUserId());
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new RuntimeException("Grupo não encontrado com o id: " + groupId));
+        group.setName(request.getName());
+        groupRepository.save(group);
+        return toResponse(group);
+    }
+
+    @Transactional
+    public void deleteGroup(Long groupId, int userId) {
+        assertOwner(groupId, userId);
+        sharedListService.deleteAllForGroup(groupId);
+        groupMemberRepository.deleteByGroup_Id(groupId);
+        groupRepository.deleteById(groupId);
+    }
+
+    public void removeMember(Long groupId, int memberUserId, int requestingUserId) {
+        assertOwner(groupId, requestingUserId);
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new RuntimeException("Grupo não encontrado com o id: " + groupId));
+        if (group.getOwner().getId() == memberUserId) {
+            throw new RuntimeException("Não é possível remover o criador do grupo.");
+        }
+        GroupMember member = groupMemberRepository.findByGroup_IdAndUser_Id(groupId, memberUserId)
+                .orElseThrow(() -> new RuntimeException("Membro não encontrado neste grupo."));
+        groupMemberRepository.delete(member);
+    }
+
     private void assertMember(Long groupId, int userId) {
         if (!groupMemberRepository.existsByGroup_IdAndUser_Id(groupId, userId)) {
             throw new RuntimeException("Usuário não é membro do grupo com o id: " + groupId);
         }
     }
 
+    private void assertOwner(Long groupId, int userId) {
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new RuntimeException("Grupo não encontrado com o id: " + groupId));
+        if (group.getOwner().getId() != userId) {
+            throw new RuntimeException("Apenas o criador do grupo pode realizar esta ação.");
+        }
+    }
+
     private GroupResponse toResponse(Group group) {
         long count = groupMemberRepository.countByGroup_Id(group.getId());
         return new GroupResponse(group.getId(), group.getName(), group.getInviteCode(),
-                group.getCreatedAt(), (int) count);
+                group.getCreatedAt(), (int) count, group.getOwner().getId());
     }
 
     private String generateUniqueInviteCode() {

@@ -114,12 +114,17 @@
                                         <span v-if="event.eventTime" class="text-muted small me-2">{{ event.eventTime.substring(0, 5) }}</span>
                                         {{ event.title }}
                                     </span>
-                                    <button class="btn btn-sm btn-outline-danger py-0" @click="deleteEvent(event.id)">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                    <span class="d-flex gap-1">
+                                        <button class="btn btn-sm btn-outline-secondary py-0" @click="openEditEvent(event)">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger py-0" @click="deleteEvent(event.id)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </span>
                                 </li>
                             </ul>
-                            <button type="button" class="btn btn-sm btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addEventModal">
+                            <button type="button" class="btn btn-sm btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addEventModal" @click="openAddEvent">
                                 <i class="bi bi-plus-lg"></i> Adicionar compromisso
                             </button>
                         </div>
@@ -134,9 +139,9 @@
         <div class="modal fade" id="addEventModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <form @submit.prevent="addEvent">
+                    <form @submit.prevent="saveEvent">
                         <div class="modal-header">
-                            <h5 class="modal-title">Adicionar compromisso</h5>
+                            <h5 class="modal-title">{{ editingEventId ? 'Editar' : 'Adicionar' }} compromisso</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                         </div>
                         <div class="modal-body">

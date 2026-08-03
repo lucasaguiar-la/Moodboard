@@ -4,6 +4,7 @@ import com.meudiario.Diary.dto.CreateGroupRequest;
 import com.meudiario.Diary.dto.GroupMemberResponse;
 import com.meudiario.Diary.dto.GroupResponse;
 import com.meudiario.Diary.dto.JoinGroupRequest;
+import com.meudiario.Diary.dto.UpdateGroupRequest;
 import com.meudiario.Diary.service.GroupService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -43,5 +44,22 @@ public class GroupController {
     @GetMapping("/{groupId}/members")
     public ResponseEntity<List<GroupMemberResponse>> getMembers(@PathVariable Long groupId, @RequestParam int userId) {
         return ResponseEntity.ok(groupService.getMembers(groupId, userId));
+    }
+
+    @PutMapping("/{groupId}")
+    public ResponseEntity<GroupResponse> updateGroup(@PathVariable Long groupId, @RequestBody UpdateGroupRequest request) {
+        return ResponseEntity.ok(groupService.updateGroup(groupId, request));
+    }
+
+    @DeleteMapping("/{groupId}")
+    public ResponseEntity<Void> deleteGroup(@PathVariable Long groupId, @RequestParam int userId) {
+        groupService.deleteGroup(groupId, userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{groupId}/members/{memberUserId}")
+    public ResponseEntity<Void> removeMember(@PathVariable Long groupId, @PathVariable int memberUserId, @RequestParam int userId) {
+        groupService.removeMember(groupId, memberUserId, userId);
+        return ResponseEntity.noContent().build();
     }
 }

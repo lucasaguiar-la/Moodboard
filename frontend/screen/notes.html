@@ -41,6 +41,11 @@
                             </div>
 
                             <div class="mb-3">
+                                <label class="form-label">Data do registro</label>
+                                <input type="date" class="form-control" v-model="newNote.date" :max="todayStr">
+                            </div>
+
+                            <div class="mb-3">
                                 <label class="form-label">Qual seu humor?</label>
                                 <div class="d-flex flex-wrap justify-content-around gap-2">
                                     <button v-for="m in moods" :key="m.value" type="button"

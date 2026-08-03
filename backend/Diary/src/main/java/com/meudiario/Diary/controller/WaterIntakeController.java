@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 @RestController
@@ -16,19 +18,23 @@ public class WaterIntakeController {
     @Autowired
     private WaterIntakeService waterIntakeService;
 
+    private LocalDate parseOrToday(String date) {
+        return date != null ? LocalDate.parse(date) : LocalDate.now(ZoneId.of("America/Sao_Paulo"));
+    }
+
     @GetMapping("/user/{userId}")
-    public ResponseEntity<WaterResponse> getToday(@PathVariable int userId) {
-        return ResponseEntity.ok(waterIntakeService.getTodayCount(userId));
+    public ResponseEntity<WaterResponse> getToday(@PathVariable int userId, @RequestParam(required = false) String date) {
+        return ResponseEntity.ok(waterIntakeService.getCount(userId, parseOrToday(date)));
     }
 
     @PostMapping("/increment")
-    public ResponseEntity<WaterResponse> increment(@RequestParam int userId) {
-        return ResponseEntity.ok(waterIntakeService.incrementToday(userId));
+    public ResponseEntity<WaterResponse> increment(@RequestParam int userId, @RequestParam(required = false) String date) {
+        return ResponseEntity.ok(waterIntakeService.increment(userId, parseOrToday(date)));
     }
 
     @PostMapping("/decrement")
-    public ResponseEntity<WaterResponse> decrement(@RequestParam int userId) {
-        return ResponseEntity.ok(waterIntakeService.decrementToday(userId));
+    public ResponseEntity<WaterResponse> decrement(@RequestParam int userId, @RequestParam(required = false) String date) {
+        return ResponseEntity.ok(waterIntakeService.decrement(userId, parseOrToday(date)));
     }
 
     @GetMapping("/user/{userId}/history")
