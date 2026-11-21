@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="./frontend/images/logo/logo/png/moodboard-horizontal-colorido-600.png" alt="Moodboard" width="300">
+</p>
+
 # Moodboard
 
 Moodboard é uma aplicação fullstack de registro e acompanhamento de emoções e rotina. Permite registrar anotações diárias associadas a um estado de humor, acompanhar padrões emocionais ao longo do tempo, manter hábitos com sequência de dias consecutivos, organizar compromissos num calendário e controlar a ingestão diária de água, tudo em um só lugar.

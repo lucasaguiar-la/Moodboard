@@ -65,7 +65,7 @@
     root.innerHTML =
         '<aside class="sidebar d-none d-lg-flex" aria-label="Navegação principal">'
         +   '<span class="sidebar-brand" title="Moodboard">'
-        +     '<i class="bi bi-palette2"></i>'
+        +     '<img src="../images/logo/logo/svg/moodboard-simbolo-pequeno-branco.svg" alt="" width="24" height="24">'
         +     '<span class="sidebar-label">Moodboard</span>'
         +   '</span>'
         +   '<ul class="sidebar-nav">' + desktopLinks() + '</ul>'
@@ -76,7 +76,7 @@
         +   '</button>'
         + '</aside>'
         + '<nav class="mobile-topbar d-flex d-lg-none">'
-        +   '<span class="mobile-brand"><i class="bi bi-palette2"></i> Moodboard</span>'
+        +   '<span class="mobile-brand"><img src="../images/logo/logo/svg/moodboard-horizontal-branco.svg" alt="Moodboard" height="28"></span>'
         +   '<button class="mobile-toggler" type="button" data-bs-toggle="collapse" '
         +     'data-bs-target="#mobileNavLinks" aria-controls="mobileNavLinks" '
         +     'aria-expanded="false" aria-label="Abrir menu">'

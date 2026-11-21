@@ -67,7 +67,9 @@ body {
 
 .footer {
     margin-top: auto;
-    background-color: var(--background-primary);
+    background-color: #00ad76;
+    color: #fff;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
     padding: 1rem 0;
 }
 
@@ -107,6 +109,12 @@ body {
 }
 
 /* ===== Landing (index.html apenas) ===== */
+
+.brand-logo {
+    display: block;
+    height: 32px;
+    width: auto;
+}
 
 .landing-nav {
     background-color: var(--hero-bg);
@@ -221,6 +229,11 @@ body {
     margin-bottom: 0.5rem;
     cursor: default;
 }
+.sidebar-brand img {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+}
 .sidebar-brand i,
 .sidebar-link i {
     flex: 0 0 24px;
@@ -283,8 +296,10 @@ body {
     color: #fff;
     font-weight: 600;
 }
-.mobile-brand i {
-    margin-right: 0.35rem;
+.mobile-brand img {
+    display: block;
+    height: 28px;
+    width: auto;
 }
 .mobile-toggler {
     border: none;
