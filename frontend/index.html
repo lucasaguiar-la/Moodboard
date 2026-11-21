@@ -11,7 +11,7 @@
 </head>
 <body>
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-light landing-nav">
         <div class="container">
             <a class="navbar-brand fw-semibold" href="index.html"><i class="bi bi-palette2"></i> Moodboard</a>
             <ul class="navbar-nav ms-auto flex-row align-items-center mb-0">
@@ -29,78 +29,67 @@
     <section class="hero-section">
         <div class="container">
             <div class="row align-items-center g-5">
-                <div class="col-md-6 fade-in-up">
-                    <h1 class="display-4">Bem-vindo ao Moodboard</h1>
-                    <p class="lead mt-3">Um espaço seguro para registrar e entender seus sentimentos diários.</p>
-                    <a href="./screen/login.html" class="btn btn-primary btn-lg mt-2">Acessar Moodboard</a>
+                <div class="col-md-6">
+                    <h1 class="display-5">Anote como você está. Veja o que se repete.</h1>
+                    <p class="lead mt-3">Registro de humor, hábitos, agenda, água e listas em grupo, num só lugar.</p>
+                    <div class="d-flex align-items-center gap-4 mt-4">
+                        <a href="./screen/register.html" class="btn btn-primary">Criar conta</a>
+                        <a href="./screen/login.html" class="hero-link">Já tenho conta</a>
+                    </div>
                 </div>
-                <div class="col-md-6 text-center fade-in-up delay-1">
-                    <img src="./images/brain-image.png" alt="Ilustração de cérebro" class="img-fluid rounded hero-float">
+                <div class="col-md-6">
+                    <div class="emotion-sphere" id="emotion-sphere" role="img"
+                         aria-label="Esfera girando com os ícones das 8 emoções: felicidade, amor, calma, surpresa, neutralidade, ansiedade, tristeza e raiva"></div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Features Section -->
-    <section class="py-5">
+    <section class="features-section py-5">
         <div class="container">
-            <div class="text-center mb-5">
-                <h2 class="section-heading">Tudo que você precisa em um só lugar</h2>
-                <p class="section-subtitle">Ferramentas simples para cuidar do seu bem-estar todos os dias.</p>
-            </div>
-            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-                <div class="col">
-                    <div class="card feature-card h-100">
-                        <div class="card-body text-center p-4">
-                            <i class="bi bi-pencil-square fs-1 text-primary mb-3"></i>
-                            <h5 class="card-title">Registre suas Emoções</h5>
-                            <p class="card-text">Faça anotações diárias sobre seus sentimentos e experiências.</p>
-                        </div>
+            <h2 class="mb-4">O que tem dentro</h2>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <i class="bi bi-pencil-square"></i>
+                    <div>
+                        <h3>Mural de emoções</h3>
+                        <p>Escreva uma nota e marque como se sentiu entre 8 emoções, cada uma com sua cor. Depois filtre as memórias por humor.</p>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card feature-card h-100">
-                        <div class="card-body text-center p-4">
-                            <i class="bi bi-graph-up fs-1 text-primary mb-3"></i>
-                            <h5 class="card-title">Acompanhe seu Progresso</h5>
-                            <p class="card-text">Visualize padrões e tendências em suas emoções ao longo do tempo.</p>
-                        </div>
+                <div class="feature-item">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <div>
+                        <h3>Histórico de humor</h3>
+                        <p>Veja qual humor predomina e como ele se distribui no período.</p>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card feature-card h-100">
-                        <div class="card-body text-center p-4">
-                            <i class="bi bi-lightbulb fs-1 text-primary mb-3"></i>
-                            <h5 class="card-title">Insights Personalizados</h5>
-                            <p class="card-text">Receba sugestões baseadas em seus padrões emocionais.</p>
-                        </div>
+                <div class="feature-item">
+                    <i class="bi bi-check2-square"></i>
+                    <div>
+                        <h3>Hábitos e constância</h3>
+                        <p>Cadastre atividades diárias e acompanhe quantos dias seguidos você manteve a rotina.</p>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card feature-card h-100">
-                        <div class="card-body text-center p-4">
-                            <i class="bi bi-fire fs-1 text-primary mb-3"></i>
-                            <h5 class="card-title">Ofensivo de Hábitos</h5>
-                            <p class="card-text">Cadastre atividades diárias e mantenha seu ofensivo de dias consecutivos.</p>
-                        </div>
+                <div class="feature-item">
+                    <i class="bi bi-calendar3"></i>
+                    <div>
+                        <h3>Agenda</h3>
+                        <p>Calendário mensal com o humor do dia, os hábitos concluídos e seus compromissos, que você reordena arrastando.</p>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card feature-card h-100">
-                        <div class="card-body text-center p-4">
-                            <i class="bi bi-calendar3 fs-1 text-primary mb-3"></i>
-                            <h5 class="card-title">Agenda com Humor</h5>
-                            <p class="card-text">Visualize seus compromissos no calendário junto com o humor de cada dia.</p>
-                        </div>
+                <div class="feature-item">
+                    <i class="bi bi-droplet"></i>
+                    <div>
+                        <h3>Hidratação</h3>
+                        <p>Marque as garrafas do dia e acompanhe sua meta, em litros ou garrafas.</p>
                     </div>
                 </div>
-                <div class="col">
-                    <div class="card feature-card h-100">
-                        <div class="card-body text-center p-4">
-                            <i class="bi bi-droplet-fill fs-1 text-primary mb-3"></i>
-                            <h5 class="card-title">Registre sua Hidratação</h5>
-                            <p class="card-text">Acompanhe quantas garrafas de água você bebe ao longo do dia.</p>
-                        </div>
+                <div class="feature-item">
+                    <i class="bi bi-people"></i>
+                    <div>
+                        <h3>Grupos e listas compartilhadas</h3>
+                        <p>Crie um grupo com código de convite, monte listas em conjunto e veja quem concluiu cada item e quando.</p>
                     </div>
                 </div>
             </div>
@@ -108,11 +97,10 @@
     </section>
 
     <!-- CTA Section -->
-    <section class="cta-section text-center">
-        <div class="container">
-            <h2 class="fw-bold mb-3">Comece a registrar suas emoções hoje</h2>
-            <p class="mb-4 opacity-75">Crie sua conta gratuita e dê o primeiro passo para se conhecer melhor.</p>
-            <a href="./screen/register.html" class="btn btn-light btn-lg">Criar conta grátis</a>
+    <section class="cta-section">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <h2 class="h3 fw-bold mb-0">Comece pelo humor de hoje.</h2>
+            <a href="./screen/register.html" class="btn btn-light">Criar conta grátis</a>
         </div>
     </section>
 
@@ -128,5 +116,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./scripts/mood-colors.js"></script>
+    <script src="./scripts/landing-sphere.js"></script>
 </body>
 </html>

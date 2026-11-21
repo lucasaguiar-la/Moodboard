@@ -1,6 +1,7 @@
 :root {
     --primary-clr: #00ad76bd;
     --background-primary: #f1f5f9;
+    --hero-bg: #eff8f7;
 }
 
 * {
@@ -13,11 +14,6 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-}
-
-.hero-section {
-    background-color: var(--background-primary);
-    padding: 4rem 0;
 }
 
 .navbar-nav .text-primary, .btn-outline-primary {
@@ -112,50 +108,79 @@ body {
 
 /* ===== Landing (index.html apenas) ===== */
 
+.landing-nav {
+    background-color: var(--hero-bg);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
 .hero-section {
-    background: linear-gradient(135deg, var(--background-primary) 0%, #e2f5ee 100%);
-    background-attachment: fixed;
-    padding: 5rem 0;
+    background-color: var(--hero-bg);
+    padding: 4.5rem 0 5rem;
 }
-.hero-section h1    { font-weight: 700; letter-spacing: -0.5px; }
-.hero-section .lead { color: #475569; max-width: 32rem; }
+.hero-section h1    { font-weight: 700; letter-spacing: -0.5px; line-height: 1.15; text-wrap: balance; }
+.hero-section .lead { color: #475569; max-width: 30rem; }
+.hero-link          { color: #334155; text-decoration: underline; text-underline-offset: 3px; }
+.hero-link:hover    { color: #0f172a; }
 
-@keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
+/* Esfera de emoções (ícones posicionados por scripts/landing-sphere.js) */
+.emotion-sphere {
+    position: relative;
+    width: 100%;
+    max-width: 26rem;
+    margin-left: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    background:
+        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.25) 28%, rgba(255, 255, 255, 0) 55%),
+        rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 0 36px rgba(0, 120, 90, 0.10);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
-.fade-in-up         { animation: fadeInUp 0.8s ease-out both; }
-.fade-in-up.delay-1 { animation-delay: 0.15s; }
+.emotion-sphere i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    line-height: 1;
+    text-shadow: 0 0 1px rgba(15, 23, 42, 0.3);
+    will-change: transform, opacity;
+}
 
-@keyframes floatY {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-14px); }
+.features-section h2 { font-weight: 700; }
+.feature-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 3rem;
 }
-.hero-float { animation: floatY 5s ease-in-out infinite; }
-
-.section-heading  { font-weight: 700; }
-.section-subtitle { color: #64748b; }
-
-.feature-card {
-    border: 1px solid #e9ecef;
-    border-radius: 0.75rem;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+.feature-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid #dde3ea;
 }
-.feature-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 28px rgba(0, 173, 118, 0.15);
+.feature-item > i {
+    flex: 0 0 auto;
+    margin-top: 0.15rem;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: #00ad76;
 }
+.feature-item h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.25rem; }
+.feature-item p  { margin: 0; color: #475569; }
 
 .cta-section {
-    background: linear-gradient(135deg, var(--primary-clr) 0%, #00ad76 100%);
+    background-color: #00ad76;
     color: #fff;
-    padding: 4rem 0;
+    padding: 3.5rem 0;
 }
 .cta-section .btn-light { color: #00825a; font-weight: 600; }
 
-@media (prefers-reduced-motion: reduce) {
-    .fade-in-up, .hero-float { animation: none; }
-    .hero-section { background-attachment: scroll; }
+@media (max-width: 767.98px) {
+    .hero-section { padding: 3rem 0; }
+    .emotion-sphere { max-width: 20rem; margin-right: auto; }
+    .feature-list { grid-template-columns: 1fr; }
 }
 
 /* ===== Sidebar autenticada (injetada por sidebar.js) ===== */
