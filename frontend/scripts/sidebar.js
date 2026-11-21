@@ -31,12 +31,12 @@
     if (!root) return;
 
     var links = [
-        { href: 'notes.html',        label: 'Notas',     icon: 'bi-journal-text' },
-        { href: 'mood-history.html', label: 'Humor',     icon: 'bi-graph-up' },
-        { href: 'dashboard.html',    label: 'Dashboard', icon: 'bi-fire' },
-        { href: 'agenda.html',       label: 'Agenda',    icon: 'bi-calendar3' },
-        { href: 'water.html',        label: 'Água',      icon: 'bi-droplet-fill' },
-        { href: 'groups.html',       label: 'Grupos',    icon: 'bi-people' }
+        { href: 'notes.html',        label: I18N.t('nav.notes'),     icon: 'bi-journal-text' },
+        { href: 'mood-history.html', label: I18N.t('nav.mood'),     icon: 'bi-graph-up' },
+        { href: 'dashboard.html',    label: I18N.t('nav.dashboard'), icon: 'bi-fire' },
+        { href: 'agenda.html',       label: I18N.t('common.agenda'),    icon: 'bi-calendar3' },
+        { href: 'water.html',        label: I18N.t('nav.water'),      icon: 'bi-droplet-fill' },
+        { href: 'groups.html',       label: I18N.t('nav.groups'),    icon: 'bi-people' }
     ];
 
     var current = window.location.pathname.split('/').pop() || '';
@@ -63,7 +63,7 @@
     }
 
     root.innerHTML =
-        '<aside class="sidebar d-none d-lg-flex" aria-label="Navegação principal">'
+        '<aside class="sidebar d-none d-lg-flex" aria-label="' + I18N.t('nav.aria') + '">'
         +   '<span class="sidebar-brand" title="Moodboard">'
         +     '<img src="../images/logo/logo/svg/moodboard-simbolo-pequeno-branco.svg" alt="" width="24" height="24">'
         +     '<span class="sidebar-label">Moodboard</span>'
@@ -72,11 +72,13 @@
         +   '<div class="sidebar-spacer"></div>'
         +   '<button class="sidebar-link sidebar-logout" id="logout-button" type="button">'
         +     '<i class="bi bi-box-arrow-right"></i>'
-        +     '<span class="sidebar-label">Sair</span>'
+        +     '<span class="sidebar-label">' + I18N.t('nav.logout') + '</span>'
         +   '</button>'
         + '</aside>'
+        + '<div class="app-lang" data-lang-switcher></div>'
         + '<nav class="mobile-topbar d-flex d-lg-none">'
         +   '<span class="mobile-brand"><img src="../images/logo/logo/svg/moodboard-horizontal-branco.svg" alt="Moodboard" height="28"></span>'
+        +   '<div class="ms-auto me-2" data-lang-switcher></div>'
         +   '<button class="mobile-toggler" type="button" data-bs-toggle="collapse" '
         +     'data-bs-target="#mobileNavLinks" aria-controls="mobileNavLinks" '
         +     'aria-expanded="false" aria-label="Abrir menu">'
@@ -86,7 +88,7 @@
         + '<div class="collapse mobile-collapse d-lg-none" id="mobileNavLinks">'
         +   mobileLinks()
         +   '<button class="mobile-nav-link mobile-logout" id="mobile-logout-button" type="button">'
-        +     '<i class="bi bi-box-arrow-right"></i><span>Sair</span>'
+        +     '<i class="bi bi-box-arrow-right"></i><span>' + I18N.t('nav.logout') + '</span>'
         +   '</button>'
         + '</div>';
 

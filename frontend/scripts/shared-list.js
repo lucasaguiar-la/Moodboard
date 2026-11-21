@@ -49,10 +49,10 @@ new Vue({
                 localStorage.removeItem('jwtToken');
                 localStorage.removeItem('userId');
                 window.location.href = 'login.html';
-                throw new Error('Sessao expirada.');
+                throw new Error(I18N.t('err.session'));
             }
             if (!res.ok) {
-                throw new Error('Erro no servidor. Tente novamente.');
+                throw new Error(I18N.t('err.server'));
             }
             return res;
         },
@@ -93,7 +93,7 @@ new Vue({
                 .catch(err => { this.errorMessage = err.message; });
         },
         deleteListAction() {
-            if (!confirm('Deseja excluir esta lista e todos os seus itens?')) return;
+            if (!confirm(I18N.t('confirm.delete_list'))) return;
             fetch(`/api/shared-lists/${this.listId}?userId=${this.userId}`, {
                 method: 'DELETE',
                 headers: this.getAuthHeaders()
@@ -175,7 +175,7 @@ new Vue({
             }
         },
         deleteItem(id) {
-            if (!confirm('Deseja excluir este item? O histórico dele também será removido.')) return;
+            if (!confirm(I18N.t('confirm.delete_item'))) return;
             fetch(`/api/shared-lists/items/${id}?userId=${this.userId}`, {
                 method: 'DELETE',
                 headers: this.getAuthHeaders()

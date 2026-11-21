@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Histórico da Lista - Moodboard</title>
+    <title data-i18n="shared-list-history.historico_da_lista_moodboard">Histórico da Lista - Moodboard</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,6 +20,9 @@
 
     <!-- Vue.js -->
     <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="../scripts/lang/pt.js"></script>
+    <script src="../scripts/lang/en.js"></script>
+    <script src="../scripts/i18n.js"></script>
 </head>
 <body>
     <!-- Sidebar compartilhada (injetada) -->
@@ -31,10 +34,10 @@
         <div class="row justify-content-center">
             <div class="col-md-8">
                 <button type="button" class="btn btn-sm btn-link text-decoration-none px-0 mb-2" @click="goBack">
-                    <i class="bi bi-arrow-left"></i> Voltar à lista
+                    <i class="bi bi-arrow-left"></i> {{ $t('shared-list-history.voltar_a_lista') }}
                 </button>
 
-                <h2 class="mb-4">Histórico da Lista</h2>
+                <h2 class="mb-4">{{ $t('shared-list-history.historico_da_lista') }}</h2>
 
                 <div v-if="errorMessage" class="alert alert-danger alert-dismissible mb-3" role="alert">
                     {{ errorMessage }}
@@ -43,7 +46,7 @@
 
                 <div v-if="history.length === 0" class="text-center text-muted py-5">
                     <i class="bi bi-clock-history" style="font-size: 2.5rem;"></i>
-                    <p class="mt-2 mb-0">Nenhuma conclusão registrada ainda.</p>
+                    <p class="mt-2 mb-0">{{ $t('shared-list-history.nenhuma_conclusao_registrada_ainda') }}</p>
                 </div>
 
                 <div v-else class="card shadow-sm">
@@ -51,10 +54,10 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th scope="col">Item</th>
-                                    <th scope="col">Quem marcou</th>
-                                    <th scope="col">Data</th>
-                                    <th scope="col">Horário</th>
+                                    <th scope="col">{{ $t('shared-list-history.item') }}</th>
+                                    <th scope="col">{{ $t('shared-list-history.quem_marcou') }}</th>
+                                    <th scope="col">{{ $t('shared-list-history.data') }}</th>
+                                    <th scope="col">{{ $t('shared-list-history.horario') }}</th>
                                 </tr>
                             </thead>
                             <tbody>

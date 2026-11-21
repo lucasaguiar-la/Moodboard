@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grupos - Moodboard</title>
+    <title data-i18n="groups.grupos_moodboard">Grupos - Moodboard</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,6 +20,9 @@
 
     <!-- Vue.js -->
     <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="../scripts/lang/pt.js"></script>
+    <script src="../scripts/lang/en.js"></script>
+    <script src="../scripts/i18n.js"></script>
 </head>
 <body>
     <!-- Sidebar compartilhada (injetada) -->
@@ -31,13 +34,13 @@
         <div class="row justify-content-center">
             <div class="col-md-8">
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-                    <h2 class="mb-0">Meus Grupos</h2>
+                    <h2 class="mb-0">{{ $t('groups.meus_grupos') }}</h2>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#joinGroupModal">
-                            <i class="bi bi-box-arrow-in-right"></i> Entrar em grupo
+                            <i class="bi bi-box-arrow-in-right"></i> {{ $t('groups.entrar_em_grupo') }}
                         </button>
                         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createGroupModal" @click="openCreateGroup">
-                            <i class="bi bi-plus-lg"></i> Criar grupo
+                            <i class="bi bi-plus-lg"></i> {{ $t('groups.criar_grupo') }}
                         </button>
                     </div>
                 </div>
@@ -49,7 +52,7 @@
 
                 <div v-if="groups.length === 0" class="text-center text-muted py-5">
                     <i class="bi bi-people" style="font-size: 2.5rem;"></i>
-                    <p class="mt-2 mb-0">Você ainda não participa de nenhum grupo.</p>
+                    <p class="mt-2 mb-0">{{ $t('groups.voce_ainda_nao_participa_de') }}</p>
                 </div>
 
                 <div class="row g-3">
@@ -72,9 +75,9 @@
                                         </div>
                                     </div>
                                     <p class="text-muted mb-0 small">
-                                        {{ group.memberCount }} {{ group.memberCount === 1 ? 'membro' : 'membros' }}
+                                        {{ group.memberCount }} {{ group.memberCount === 1 ? $t('groups.member_one') : $t('groups.member_other') }}
                                     </p>
-                                    <p class="text-muted mb-0 small">Código: {{ group.inviteCode }}</p>
+                                    <p class="text-muted mb-0 small">{{ $t('groups.code_label', { code: group.inviteCode }) }}</p>
                                 </div>
                             </div>
                         </a>
@@ -89,16 +92,16 @@
                 <div class="modal-content">
                     <form @submit.prevent="saveGroup">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ editingGroupId ? 'Editar Grupo' : 'Novo Grupo' }}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                            <h5 class="modal-title">{{ editingGroupId ? $t('groups.edit_group') : $t('groups.new_group') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('common.fechar')"></button>
                         </div>
                         <div class="modal-body">
                             <input type="text" class="form-control" v-model="newGroupName"
-                                   placeholder="Ex: Família, República, Trabalho..." required>
+                                   :placeholder="$t('groups.ex_familia_republica_trabalho')" required>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {{ editingGroupId ? 'Salvar' : 'Criar' }}</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ $t('common.cancelar') }}</button>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {{ editingGroupId ? $t('common.salvar') : $t('common.create') }}</button>
                         </div>
                     </form>
                 </div>
@@ -111,17 +114,17 @@
                 <div class="modal-content">
                     <form @submit.prevent="joinGroup">
                         <div class="modal-header">
-                            <h5 class="modal-title">Entrar em um Grupo</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                            <h5 class="modal-title">{{ $t('groups.entrar_em_um_grupo') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('common.fechar')"></button>
                         </div>
                         <div class="modal-body">
-                            <label class="form-label">Código de convite</label>
+                            <label class="form-label">{{ $t('groups.codigo_de_convite') }}</label>
                             <input type="text" class="form-control" v-model="joinCode"
-                                   placeholder="Ex: a1b2c3d4" required>
+                                   :placeholder="$t('groups.ex_a1b2c3d4')" required>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-box-arrow-in-right"></i> Entrar</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ $t('common.cancelar') }}</button>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-box-arrow-in-right"></i> {{ $t('groups.join') }}</button>
                         </div>
                     </form>
                 </div>

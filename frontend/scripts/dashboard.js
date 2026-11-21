@@ -28,10 +28,10 @@ new Vue({
             return this.activities.length - this.completedToday;
         },
         incentiveMessage() {
-            if (this.streak === 0) return 'Comece hoje e inicie sua constância!';
-            if (this.streak < 7) return 'Ótimo começo! Continue assim todos os dias.';
-            if (this.streak < 30) return 'Incrível! Você está construindo um hábito.';
-            return 'Parabéns! Você é um exemplo de consistência!';
+            if (this.streak === 0) return I18N.t('dashboard.msg_start');
+            if (this.streak < 7) return I18N.t('dashboard.msg_week');
+            if (this.streak < 30) return I18N.t('dashboard.msg_month');
+            return I18N.t('dashboard.msg_best');
         }
     },
     methods: {
@@ -47,10 +47,10 @@ new Vue({
                 localStorage.removeItem('jwtToken');
                 localStorage.removeItem('userId');
                 window.location.href = 'login.html';
-                throw new Error('Sessao expirada.');
+                throw new Error(I18N.t('err.session'));
             }
             if (!res.ok) {
-                throw new Error('Erro no servidor. Tente novamente.');
+                throw new Error(I18N.t('err.server'));
             }
             return res;
         },
@@ -114,7 +114,7 @@ new Vue({
             }
         },
         deleteActivity(id) {
-            if (!confirm('Deseja excluir esta atividade?')) return;
+            if (!confirm(I18N.t('confirm.delete_activity'))) return;
             fetch(`/api/activities/${id}`, {
                 method: 'DELETE',
                 headers: this.getAuthHeaders()

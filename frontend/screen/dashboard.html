@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Moodboard</title>
+    <title data-i18n="dashboard.dashboard_moodboard">Dashboard - Moodboard</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,6 +20,9 @@
 
     <!-- Vue.js -->
     <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="../scripts/lang/pt.js"></script>
+    <script src="../scripts/lang/en.js"></script>
+    <script src="../scripts/i18n.js"></script>
 </head>
 <body>
     <!-- Sidebar compartilhada (injetada) -->
@@ -30,7 +33,7 @@
     <div id="app" class="container py-5">
         <div class="row justify-content-center">
             <div class="col-md-8">
-                <h2 class="text-center mb-4">Dashboard</h2>
+                <h2 class="text-center mb-4">{{ $t('dashboard.dashboard') }}</h2>
 
                 <div v-if="errorMessage" class="alert alert-danger alert-dismissible mb-3" role="alert">
                     {{ errorMessage }}
@@ -40,11 +43,11 @@
                 <!-- Streak Card -->
                 <div class="card shadow-sm mb-4">
                     <div class="card-body text-center">
-                        <h5 class="card-title mb-3">Sua Constância</h5>
+                        <h5 class="card-title mb-3">{{ $t('dashboard.sua_constancia') }}</h5>
                         <div class="d-flex align-items-center justify-content-center gap-3 mb-2">
                             <i class="bi bi-fire" style="font-size: 2.5rem; color: #fd7e14;"></i>
                             <span class="display-4 fw-bold text-success">{{ streak }}</span>
-                            <span class="text-muted fs-5">{{ streak === 1 ? 'dia' : 'dias' }}</span>
+                            <span class="text-muted fs-5">{{ streak === 1 ? $t('dashboard.day') : $t('dashboard.days') }}</span>
                         </div>
                         <p class="text-muted mb-3">{{ incentiveMessage }}</p>
                         <div class="progress" style="height: 10px;">
@@ -52,7 +55,7 @@
                                  :style="{ width: dayProgress + '%' }"
                                  :aria-valuenow="dayProgress" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
-                        <small class="text-muted mt-1 d-block">{{ completedToday }} de {{ activities.length }} atividades concluídas hoje</small>
+                        <small class="text-muted mt-1 d-block">{{ $t('dashboard.completed_today', { done: completedToday, total: activities.length }) }}</small>
                     </div>
                 </div>
 
@@ -62,7 +65,7 @@
                         <div class="card shadow-sm h-100">
                             <div class="card-body text-center">
                                 <div class="fs-4 fw-bold">{{ pendingToday }}</div>
-                                <small class="text-muted">Pendente(s) hoje</small>
+                                <small class="text-muted">{{ $t('dashboard.pendente_s_hoje') }}</small>
                             </div>
                         </div>
                     </div>
@@ -70,7 +73,7 @@
                         <div class="card shadow-sm h-100">
                             <div class="card-body text-center">
                                 <div class="fs-4 fw-bold">{{ activities.length }}</div>
-                                <small class="text-muted">Hábitos cadastrados</small>
+                                <small class="text-muted">{{ $t('dashboard.habitos_cadastrados') }}</small>
                             </div>
                         </div>
                     </div>
@@ -80,7 +83,7 @@
                 <div class="card shadow-sm mb-4">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h5 class="card-title mb-0">Atividades de Hoje</h5>
+                            <h5 class="card-title mb-0">{{ $t('dashboard.atividades_de_hoje') }}</h5>
                             <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addActivityModal">
                                 <i class="bi bi-plus-lg"></i>
                             </button>
@@ -88,7 +91,7 @@
 
                         <div v-if="activities.length === 0" class="text-center text-muted py-3">
                             <i class="bi bi-clipboard" style="font-size: 2rem;"></i>
-                            <p class="mt-2 mb-0">Nenhuma atividade cadastrada ainda.</p>
+                            <p class="mt-2 mb-0">{{ $t('dashboard.nenhuma_atividade_cadastrada_ainda') }}</p>
                         </div>
 
                         <div class="list-group list-group-flush">
@@ -104,7 +107,7 @@
                                 <div class="d-flex gap-2 flex-shrink-0">
                                     <button @click="toggleActivity(activity)"
                                             :class="activity.completedToday ? 'btn btn-sm btn-success' : 'btn btn-sm btn-outline-secondary'">
-                                        {{ activity.completedToday ? 'Feito' : 'Marcar' }}
+                                        {{ activity.completedToday ? $t('common.done') : $t('common.mark') }}
                                     </button>
                                     <button class="btn btn-sm btn-outline-danger" @click="deleteActivity(activity.id)">
                                         <i class="bi bi-trash"></i>
@@ -124,17 +127,17 @@
                 <div class="modal-content">
                     <form @submit.prevent="addActivity">
                         <div class="modal-header">
-                            <h5 class="modal-title">Nova Atividade</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                            <h5 class="modal-title">{{ $t('dashboard.nova_atividade') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('common.fechar')"></button>
                         </div>
                         <div class="modal-body">
                             <input type="text" class="form-control" v-model="newActivityTitle"
-                                   placeholder="Ex: Meditar, Exercício, Leitura..." required>
+                                   :placeholder="$t('dashboard.ex_meditar_exercicio_leitura')" required>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ $t('common.cancelar') }}</button>
                             <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-plus-lg"></i> Adicionar
+                                <i class="bi bi-plus-lg"></i> {{ $t('dashboard.adicionar') }}
                             </button>
                         </div>
                     </form>

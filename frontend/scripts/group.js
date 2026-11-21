@@ -42,10 +42,10 @@ new Vue({
                 localStorage.removeItem('jwtToken');
                 localStorage.removeItem('userId');
                 window.location.href = 'login.html';
-                throw new Error('Sessao expirada.');
+                throw new Error(I18N.t('err.session'));
             }
             if (!res.ok) {
-                throw new Error('Erro no servidor. Tente novamente.');
+                throw new Error(I18N.t('err.server'));
             }
             return res;
         },
@@ -124,7 +124,7 @@ new Vue({
                 .catch(err => { this.errorMessage = err.message; });
         },
         deleteList(id) {
-            if (!confirm('Deseja excluir esta lista e todos os seus itens?')) return;
+            if (!confirm(I18N.t('confirm.delete_list'))) return;
             fetch(`/api/shared-lists/${id}?userId=${this.userId}`, {
                 method: 'DELETE',
                 headers: this.getAuthHeaders()
@@ -136,7 +136,7 @@ new Vue({
                 .catch(err => { this.errorMessage = err.message; });
         },
         removeMember(memberUserId) {
-            if (!confirm('Deseja remover este membro do grupo?')) return;
+            if (!confirm(I18N.t('confirm.remove_member'))) return;
             fetch(`/api/groups/${this.groupId}/members/${memberUserId}?userId=${this.userId}`, {
                 method: 'DELETE',
                 headers: this.getAuthHeaders()
@@ -154,7 +154,7 @@ new Vue({
                     this.copied = true;
                     setTimeout(() => { this.copied = false; }, 2000);
                 })
-                .catch(() => { this.errorMessage = 'Não foi possível copiar o código.'; });
+                .catch(() => { this.errorMessage = I18N.t('group.copy_error'); });
         },
         listUrl(list) {
             return `shared-list.html?groupId=${this.groupId}&listId=${list.id}`;
@@ -185,7 +185,7 @@ new Vue({
                 .catch(err => { this.errorMessage = err.message; });
         },
         deleteGroupAction() {
-            if (!confirm('Deseja excluir este grupo? Todas as listas, itens e histórico serão apagados.')) return;
+            if (!confirm(I18N.t('confirm.delete_group_full'))) return;
             fetch(`/api/groups/${this.groupId}?userId=${this.userId}`, {
                 method: 'DELETE',
                 headers: this.getAuthHeaders()

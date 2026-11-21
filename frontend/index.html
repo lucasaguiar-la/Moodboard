@@ -18,6 +18,9 @@
     <meta property="og:description" content="Anote como você está. Veja o que se repete.">
     <meta name="twitter:card" content="summary">
     <link rel="stylesheet" href="./style/index.css">
+    <script src="./scripts/lang/pt.js"></script>
+    <script src="./scripts/lang/en.js"></script>
+    <script src="./scripts/i18n.js"></script>
 </head>
 <body>
     <!-- Navbar -->
@@ -25,11 +28,14 @@
         <div class="container">
             <a class="navbar-brand fw-semibold" href="index.html"><img src="./images/logo/logo/svg/moodboard-horizontal-colorido.svg" alt="Moodboard" class="brand-logo"></a>
             <ul class="navbar-nav ms-auto flex-row align-items-center mb-0">
-                <li class="nav-item">
-                    <a class="nav-link text-primary me-3" href="./screen/register.html">Registrar</a>
+                <li class="nav-item me-3">
+                    <div class="lang-switch" data-lang-switcher></div>
                 </li>
                 <li class="nav-item">
-                    <a class="btn btn-outline-primary" href="./screen/login.html">Login</a>
+                    <a class="nav-link text-primary me-3" href="./screen/register.html" data-i18n="common.registrar">Registrar</a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-outline-primary" href="./screen/login.html" data-i18n="common.login">Login</a>
                 </li>
             </ul>
         </div>
@@ -40,16 +46,16 @@
         <div class="container">
             <div class="row align-items-center g-5">
                 <div class="col-md-6">
-                    <h1 class="display-5">Anote como você está. Veja o que se repete.</h1>
-                    <p class="lead mt-3">Registro de humor, hábitos, agenda, água e listas em grupo, num só lugar.</p>
+                    <h1 class="display-5" data-i18n="landing.anote_como_voce_esta_veja">Anote como você está. Veja o que se repete.</h1>
+                    <p class="lead mt-3" data-i18n="landing.registro_de_humor_habitos_agenda">Registro de humor, hábitos, agenda, água e listas em grupo, num só lugar.</p>
                     <div class="d-flex align-items-center gap-4 mt-4">
-                        <a href="./screen/register.html" class="btn btn-primary">Criar conta</a>
-                        <a href="./screen/login.html" class="hero-link">Já tenho conta</a>
+                        <a href="./screen/register.html" class="btn btn-primary" data-i18n="landing.criar_conta">Criar conta</a>
+                        <a href="./screen/login.html" class="hero-link" data-i18n="landing.ja_tenho_conta">Já tenho conta</a>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="emotion-sphere" id="emotion-sphere" role="img"
-                         aria-label="Esfera girando com os ícones das 8 emoções: felicidade, amor, calma, surpresa, neutralidade, ansiedade, tristeza e raiva"></div>
+                         aria-label="Esfera girando com os ícones das 8 emoções: felicidade, amor, calma, surpresa, neutralidade, ansiedade, tristeza e raiva" data-i18n-attr="aria-label:landing.esfera_girando_com_os_icones"></div>
                 </div>
             </div>
         </div>
@@ -58,48 +64,48 @@
     <!-- Features Section -->
     <section class="features-section py-5">
         <div class="container">
-            <h2 class="mb-4">O que tem dentro</h2>
+            <h2 class="mb-4" data-i18n="landing.o_que_tem_dentro">O que tem dentro</h2>
             <div class="feature-list">
                 <div class="feature-item">
                     <i class="bi bi-pencil-square"></i>
                     <div>
-                        <h3>Mural de emoções</h3>
-                        <p>Escreva uma nota e marque como se sentiu entre 8 emoções, cada uma com sua cor. Depois filtre as memórias por humor.</p>
+                        <h3 data-i18n="landing.mural_de_emocoes">Mural de emoções</h3>
+                        <p data-i18n="landing.escreva_uma_nota_e_marque">Escreva uma nota e marque como se sentiu entre 8 emoções, cada uma com sua cor. Depois filtre as memórias por humor.</p>
                     </div>
                 </div>
                 <div class="feature-item">
                     <i class="bi bi-bar-chart-line"></i>
                     <div>
-                        <h3>Histórico de humor</h3>
-                        <p>Veja qual humor predomina e como ele se distribui no período.</p>
+                        <h3 data-i18n="landing.historico_de_humor">Histórico de humor</h3>
+                        <p data-i18n="landing.veja_qual_humor_predomina_e">Veja qual humor predomina e como ele se distribui no período.</p>
                     </div>
                 </div>
                 <div class="feature-item">
                     <i class="bi bi-check2-square"></i>
                     <div>
-                        <h3>Hábitos e constância</h3>
-                        <p>Cadastre atividades diárias e acompanhe quantos dias seguidos você manteve a rotina.</p>
+                        <h3 data-i18n="landing.habitos_e_constancia">Hábitos e constância</h3>
+                        <p data-i18n="landing.cadastre_atividades_diarias_e_acompanhe">Cadastre atividades diárias e acompanhe quantos dias seguidos você manteve a rotina.</p>
                     </div>
                 </div>
                 <div class="feature-item">
                     <i class="bi bi-calendar3"></i>
                     <div>
-                        <h3>Agenda</h3>
-                        <p>Calendário mensal com o humor do dia, os hábitos concluídos e seus compromissos, que você reordena arrastando.</p>
+                        <h3 data-i18n="common.agenda">Agenda</h3>
+                        <p data-i18n="landing.calendario_mensal_com_o_humor">Calendário mensal com o humor do dia, os hábitos concluídos e seus compromissos, que você reordena arrastando.</p>
                     </div>
                 </div>
                 <div class="feature-item">
                     <i class="bi bi-droplet"></i>
                     <div>
-                        <h3>Hidratação</h3>
-                        <p>Marque as garrafas do dia e acompanhe sua meta, em litros ou garrafas.</p>
+                        <h3 data-i18n="landing.hidratacao">Hidratação</h3>
+                        <p data-i18n="landing.marque_as_garrafas_do_dia">Marque as garrafas do dia e acompanhe sua meta, em litros ou garrafas.</p>
                     </div>
                 </div>
                 <div class="feature-item">
                     <i class="bi bi-people"></i>
                     <div>
-                        <h3>Grupos e listas compartilhadas</h3>
-                        <p>Crie um grupo com código de convite, monte listas em conjunto e veja quem concluiu cada item e quando.</p>
+                        <h3 data-i18n="landing.grupos_e_listas_compartilhadas">Grupos e listas compartilhadas</h3>
+                        <p data-i18n="landing.crie_um_grupo_com_codigo">Crie um grupo com código de convite, monte listas em conjunto e veja quem concluiu cada item e quando.</p>
                     </div>
                 </div>
             </div>
@@ -109,8 +115,8 @@
     <!-- CTA Section -->
     <section class="cta-section">
         <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <h2 class="h3 fw-bold mb-0">Comece pelo humor de hoje.</h2>
-            <a href="./screen/register.html" class="btn btn-light">Criar conta grátis</a>
+            <h2 class="h3 fw-bold mb-0" data-i18n="landing.comece_pelo_humor_de_hoje">Comece pelo humor de hoje.</h2>
+            <a href="./screen/register.html" class="btn btn-light" data-i18n="landing.criar_conta_gratis">Criar conta grátis</a>
         </div>
     </section>
 

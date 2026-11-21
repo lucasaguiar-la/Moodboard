@@ -62,10 +62,10 @@ new Vue({
                 localStorage.removeItem('jwtToken');
                 localStorage.removeItem('userId');
                 window.location.href = 'login.html';
-                throw new Error('Sessao expirada.');
+                throw new Error(I18N.t('err.session'));
             }
             if (!res.ok) {
-                throw new Error('Erro no servidor. Tente novamente.');
+                throw new Error(I18N.t('err.server'));
             }
             return res;
         },
@@ -81,14 +81,10 @@ new Vue({
             .catch(err => { this.errorMessage = err.message; });
         },
         formatDate(dateStr) {
-            if (!dateStr) return '';
-            const date = new Date(dateStr);
-            return date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+            return I18N.formatDate(dateStr, 'long');
         },
         formatTime(dateStr) {
-            if (!dateStr) return '';
-            const date = new Date(dateStr);
-            return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            return I18N.formatTime(dateStr);
         },
         cardStyle(entry) {
             const title = entry.moods && entry.moods[0] ? entry.moods[0].title : null;

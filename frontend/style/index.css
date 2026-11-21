@@ -405,3 +405,65 @@ body {
         height: 5px;
     }
 }
+
+/* ===== Seletor de idioma (bandeira + código) ===== */
+.lang-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid rgba(15, 23, 42, 0.15);
+    border-radius: 999px;
+    background: #fff;
+}
+.lang-switch button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0.3rem 0.65rem 0.3rem 0.4rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.lang-switch button img {
+    width: 20px;
+    height: 15px;
+    border-radius: 3px;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.15);
+    opacity: 0.55;
+    filter: grayscale(0.4);
+    transition: opacity 0.15s ease, filter 0.15s ease;
+}
+.lang-switch button:hover { color: #0f172a; }
+.lang-switch button:hover img { opacity: 0.95; filter: none; }
+.lang-switch button.active {
+    background: #00ad76;
+    color: #fff;
+    cursor: default;
+}
+.lang-switch button.active img { opacity: 1; filter: none; }
+
+/* Telas logadas: desktop = fixo no canto superior direito; mobile = dentro da topbar verde */
+.app-lang {
+    display: none;
+    position: fixed;
+    top: 0.6rem;
+    right: 1rem;
+    z-index: 1030;
+}
+@media (min-width: 992px) {
+    .app-lang { display: inline-flex; }
+}
+.mobile-topbar .lang-switch {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.45);
+}
+.mobile-topbar .lang-switch button { color: #fff; }
+.mobile-topbar .lang-switch button img { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5); }
+.mobile-topbar .lang-switch button.active { background: #fff; color: #00ad76; }

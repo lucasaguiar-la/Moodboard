@@ -24,9 +24,12 @@ new Vue({
     },
     computed: {
         monthName() {
-            const names = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
-                           'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-            return names[this.currentMonth - 1];
+            const name = new Date(this.currentYear, this.currentMonth - 1, 1)
+                .toLocaleDateString(I18N.locale(), { month: 'long' });
+            return name.charAt(0).toUpperCase() + name.slice(1);
+        },
+        weekdayHeaders() {
+            return [0, 1, 2, 3, 4, 5, 6].map(i => I18N.t('agenda.wd' + i));
         },
         calendarDays() {
             const year = this.currentYear;
@@ -79,9 +82,7 @@ new Vue({
         },
         selectedDayLabel() {
             if (!this.selectedDay) return '';
-            const [y, m, d] = this.selectedDay.dateStr.split('-');
-            const date = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
-            return date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            return I18N.formatDateWithWeekday(this.selectedDay.dateStr);
         }
     },
     methods: {
@@ -95,8 +96,7 @@ new Vue({
             return window.moodLabel(title);
         },
         formatTime(dateStr) {
-            if (!dateStr) return '';
-            return new Date(dateStr).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            return I18N.formatTime(dateStr);
         },
         getAuthHeaders() {
             const token = localStorage.getItem('jwtToken');
@@ -110,10 +110,10 @@ new Vue({
                 localStorage.removeItem('jwtToken');
                 localStorage.removeItem('userId');
                 window.location.href = 'login.html';
-                throw new Error('Sessao expirada.');
+                throw new Error(I18N.t('err.session'));
             }
             if (!res.ok) {
-                throw new Error('Erro no servidor. Tente novamente.');
+                throw new Error(I18N.t('err.server'));
             }
             return res;
         },
@@ -288,7 +288,7 @@ new Vue({
             });
         },
         deleteEvent(id) {
-            if (!confirm('Deseja excluir este compromisso?')) return;
+            if (!confirm(I18N.t('confirm.delete_event'))) return;
             fetch(`/api/events/${id}`, {
                 method: 'DELETE',
                 headers: this.getAuthHeaders()

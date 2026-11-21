@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grupo - Moodboard</title>
+    <title data-i18n="group.grupo_moodboard">Grupo - Moodboard</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,6 +20,9 @@
 
     <!-- Vue.js -->
     <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="../scripts/lang/pt.js"></script>
+    <script src="../scripts/lang/en.js"></script>
+    <script src="../scripts/i18n.js"></script>
 </head>
 <body>
     <!-- Sidebar compartilhada (injetada) -->
@@ -31,7 +34,7 @@
         <div class="row justify-content-center">
             <div class="col-md-8">
                 <a href="groups.html" class="btn btn-sm btn-link text-decoration-none px-0 mb-2">
-                    <i class="bi bi-arrow-left"></i> Voltar aos grupos
+                    <i class="bi bi-arrow-left"></i> {{ $t('group.voltar_aos_grupos') }}
                 </a>
 
                 <div v-if="errorMessage" class="alert alert-danger alert-dismissible mb-3" role="alert">
@@ -57,12 +60,12 @@
                             <button class="btn btn-success" @click="saveGroupName"><i class="bi bi-check-lg"></i></button>
                             <button class="btn btn-secondary" @click="cancelEditGroupName"><i class="bi bi-x-lg"></i></button>
                         </div>
-                        <label class="form-label small text-muted mb-1">Código de convite (compartilhe para outros entrarem)</label>
+                        <label class="form-label small text-muted mb-1">{{ $t('group.codigo_de_convite_compartilhe_para') }}</label>
                         <div class="input-group">
                             <input type="text" class="form-control" :value="group.inviteCode" readonly>
                             <button class="btn btn-outline-secondary" type="button" @click="copyInvite">
                                 <i class="bi" :class="copied ? 'bi-check-lg' : 'bi-clipboard'"></i>
-                                {{ copied ? 'Copiado' : 'Copiar' }}
+                                {{ copied ? $t('common.copied') : $t('common.copy') }}
                             </button>
                         </div>
                     </div>
@@ -70,7 +73,7 @@
 
                 <div class="card shadow-sm mb-4">
                     <div class="card-body">
-                        <h5 class="card-title mb-3">Membros ({{ members.length }})</h5>
+                        <h5 class="card-title mb-3">{{ $t('group.members', { count: members.length }) }}</h5>
                         <div class="list-group list-group-flush">
                             <div v-for="m in members" :key="m.userId"
                                  class="list-group-item d-flex align-items-center justify-content-between gap-2 px-0">
@@ -90,7 +93,7 @@
                 <div class="card shadow-sm mb-4">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h5 class="card-title mb-0">Listas</h5>
+                            <h5 class="card-title mb-0">{{ $t('group.listas') }}</h5>
                             <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addListModal" @click="openCreateList">
                                 <i class="bi bi-plus-lg"></i>
                             </button>
@@ -98,7 +101,7 @@
 
                         <div v-if="lists.length === 0" class="text-center text-muted py-3">
                             <i class="bi bi-list-check" style="font-size: 2rem;"></i>
-                            <p class="mt-2 mb-0">Nenhuma lista criada ainda.</p>
+                            <p class="mt-2 mb-0">{{ $t('group.nenhuma_lista_criada_ainda') }}</p>
                         </div>
 
                         <div class="list-group list-group-flush">
@@ -128,16 +131,16 @@
                 <div class="modal-content">
                     <form @submit.prevent="saveList">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ editingListId ? 'Editar Lista' : 'Nova Lista' }}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                            <h5 class="modal-title">{{ editingListId ? $t('group.edit_list') : $t('group.new_list') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('common.fechar')"></button>
                         </div>
                         <div class="modal-body">
                             <input type="text" class="form-control" v-model="newListName"
-                                   placeholder="Ex: Tarefas de casa, Metas da semana..." required>
+                                   :placeholder="$t('group.ex_tarefas_de_casa_metas')" required>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {{ editingListId ? 'Salvar' : 'Criar' }}</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ $t('common.cancelar') }}</button>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {{ editingListId ? $t('common.salvar') : $t('common.create') }}</button>
                         </div>
                     </form>
                 </div>

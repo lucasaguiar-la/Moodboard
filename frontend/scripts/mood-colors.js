@@ -23,7 +23,8 @@ window.moodColor = function (title) {
 
 window.moodLabel = function (title) {
     const c = window.MOOD_COLORS[title];
-    return c ? c.label : title;
+    if (!c) return title;
+    return window.I18N ? window.I18N.t('mood.' + title) : c.label;
 };
 
 window.moodSoftBg = function (title, alpha) {

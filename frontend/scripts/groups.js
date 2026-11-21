@@ -29,10 +29,10 @@ new Vue({
                 localStorage.removeItem('jwtToken');
                 localStorage.removeItem('userId');
                 window.location.href = 'login.html';
-                throw new Error('Sessao expirada.');
+                throw new Error(I18N.t('err.session'));
             }
             if (!res.ok) {
-                throw new Error('Erro no servidor. Tente novamente.');
+                throw new Error(I18N.t('err.server'));
             }
             return res;
         },
@@ -91,7 +91,7 @@ new Vue({
                 .catch(err => { this.errorMessage = err.message; });
         },
         deleteGroup(id) {
-            if (!confirm('Deseja excluir este grupo? Todas as listas e itens serão apagados.')) return;
+            if (!confirm(I18N.t('confirm.delete_group'))) return;
             fetch(`/api/groups/${id}?userId=${this.userId}`, {
                 method: 'DELETE',
                 headers: this.getAuthHeaders()

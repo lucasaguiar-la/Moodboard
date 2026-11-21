@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lista - Moodboard</title>
+    <title data-i18n="shared-list.lista_moodboard">Lista - Moodboard</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,6 +20,9 @@
 
     <!-- Vue.js -->
     <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="../scripts/lang/pt.js"></script>
+    <script src="../scripts/lang/en.js"></script>
+    <script src="../scripts/i18n.js"></script>
 </head>
 <body>
     <!-- Sidebar compartilhada (injetada) -->
@@ -31,7 +34,7 @@
         <div class="row justify-content-center">
             <div class="col-md-8">
                 <a :href="backUrl" class="btn btn-sm btn-link text-decoration-none px-0 mb-2">
-                    <i class="bi bi-arrow-left"></i> Voltar ao grupo
+                    <i class="bi bi-arrow-left"></i> {{ $t('shared-list.voltar_ao_grupo') }}
                 </a>
 
                 <div v-if="errorMessage" class="alert alert-danger alert-dismissible mb-3" role="alert">
@@ -63,10 +66,10 @@
                 <div class="card shadow-sm mb-4">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h5 class="card-title mb-0">Itens da lista</h5>
+                            <h5 class="card-title mb-0">{{ $t('shared-list.itens_da_lista') }}</h5>
                             <div class="d-flex gap-2">
                                 <a :href="historyUrl" class="btn btn-sm btn-outline-secondary">
-                                    <i class="bi bi-clock-history"></i> Ver histórico
+                                    <i class="bi bi-clock-history"></i> {{ $t('shared-list.ver_historico') }}
                                 </a>
                                 <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addItemModal" @click="openAddItem">
                                     <i class="bi bi-plus-lg"></i>
@@ -76,7 +79,7 @@
 
                         <div v-if="items.length === 0" class="text-center text-muted py-3">
                             <i class="bi bi-clipboard" style="font-size: 2rem;"></i>
-                            <p class="mt-2 mb-0">Nenhum item nesta lista ainda.</p>
+                            <p class="mt-2 mb-0">{{ $t('shared-list.nenhum_item_nesta_lista_ainda') }}</p>
                         </div>
 
                         <div class="list-group list-group-flush">
@@ -92,7 +95,7 @@
                                 <div class="d-flex gap-2 flex-shrink-0">
                                     <button @click="toggleItem(item)"
                                             :class="item.completedToday ? 'btn btn-sm btn-success' : 'btn btn-sm btn-outline-secondary'">
-                                        {{ item.completedToday ? 'Feito' : 'Marcar' }}
+                                        {{ item.completedToday ? $t('common.done') : $t('common.mark') }}
                                     </button>
                                     <button class="btn btn-sm btn-outline-secondary" @click="openEditItem(item)">
                                         <i class="bi bi-pencil"></i>
@@ -114,16 +117,16 @@
                 <div class="modal-content">
                     <form @submit.prevent="saveItem">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ editingItemId ? 'Editar Item' : 'Novo Item' }}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                            <h5 class="modal-title">{{ editingItemId ? $t('shared-list.edit_item') : $t('shared-list.new_item') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('common.fechar')"></button>
                         </div>
                         <div class="modal-body">
                             <input type="text" class="form-control" v-model="newItemTitle"
-                                   placeholder="Ex: Lavar a louça, Comprar pão..." required>
+                                   :placeholder="$t('shared-list.ex_lavar_a_louca_comprar')" required>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {{ editingItemId ? 'Salvar' : 'Adicionar' }}</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ $t('common.cancelar') }}</button>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {{ editingItemId ? $t('common.salvar') : $t('common.add') }}</button>
                         </div>
                     </form>
                 </div>

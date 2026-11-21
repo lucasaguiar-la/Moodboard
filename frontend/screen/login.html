@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Moodboard</title>
+    <title data-i18n="login.login_moodboard">Login - Moodboard</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,12 +20,16 @@
 
     <!-- Vue.js -->
     <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="../scripts/lang/pt.js"></script>
+    <script src="../scripts/lang/en.js"></script>
+    <script src="../scripts/i18n.js"></script>
 </head>
 <body>
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container">
             <a class="navbar-brand" href="../index.html"><img src="../images/logo/logo/svg/moodboard-horizontal-colorido.svg" alt="Moodboard" class="brand-logo"></a>
+            <div class="lang-switch ms-auto" data-lang-switcher></div>
         </div>
     </nav>
 
@@ -38,25 +42,25 @@
                         <div class="card shadow">
                             <div class="card-body p-4">
 
-                                <h2 class="text-center mb-4">Login</h2>
+                                <h2 class="text-center mb-4">{{ $t('common.login') }}</h2>
                                 <form @submit.prevent="handleLogin">
                                     <div class="alert alert-danger" v-if="errorMessage">{{ errorMessage }}</div>
 
                                     <div class="mb-3">
-                                        <label for="email" class="form-label">E-mail</label>
+                                        <label for="email" class="form-label">{{ $t('common.e_mail') }}</label>
                                         <input type="email" class="form-control" id="email" v-model="email" required>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="password" class="form-label">Senha</label>
+                                        <label for="password" class="form-label">{{ $t('common.senha') }}</label>
                                         <input type="password" class="form-control" id="password" v-model="password" required>
                                     </div>
                                     <div class="text-end mb-3">
-                                        <a href="forgot-password.html" class="text-decoration-none small">Esqueci minha senha</a>
+                                        <a href="forgot-password.html" class="text-decoration-none small">{{ $t('common.esqueci_minha_senha') }}</a>
                                     </div>
-                                    <button type="submit" class="btn btn-primary w-100">Entrar</button>
+                                    <button type="submit" class="btn btn-primary w-100">{{ $t('common.entrar') }}</button>
                                 </form>
                                 <div class="text-center mt-3">
-                                    <p class="mb-0">Ainda não tem uma conta? <a href="register.html" class="text-decoration-none">Registre-se</a></p>
+                                    <p class="mb-0">{{ $t('login.ainda_nao_tem_uma_conta') }} <a href="register.html" class="text-decoration-none">{{ $t('login.registre_se') }}</a></p>
                                 </div>
                             </div>
 

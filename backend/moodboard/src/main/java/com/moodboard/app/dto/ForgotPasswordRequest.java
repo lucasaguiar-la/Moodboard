@@ -9,4 +9,7 @@ public class ForgotPasswordRequest {
     @Email
     @NotBlank
     private String email;
+
+    /** Idioma do e-mail ("pt" ou "en"). Opcional; ausente = português. */
+    private String lang;
 }

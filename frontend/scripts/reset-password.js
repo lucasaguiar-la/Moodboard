@@ -11,7 +11,7 @@ new Vue({
         const params = new URLSearchParams(window.location.search);
         this.token = params.get('token') || '';
         if (!this.token) {
-            this.errorMessage = 'Link inválido ou incompleto.';
+            this.errorMessage = I18N.t('reset.invalid_link');
         }
     },
     methods: {
@@ -19,7 +19,7 @@ new Vue({
             this.successMessage = '';
             this.errorMessage = '';
             if (this.newPassword !== this.confirmPassword) {
-                this.errorMessage = 'As senhas não coincidem.';
+                this.errorMessage = I18N.t('reset.pw_mismatch');
                 return;
             }
             fetch('/api/users/reset-password', {
@@ -36,11 +36,11 @@ new Vue({
                 return response.json();
             })
             .then(data => {
-                this.successMessage = data.message + ' Redirecionando para o login...';
+                this.successMessage = I18N.t('reset.success');
                 setTimeout(() => { window.location.href = 'login.html'; }, 2000);
             })
             .catch(() => {
-                this.errorMessage = 'Não foi possível redefinir a senha. O link pode ter expirado.';
+                this.errorMessage = I18N.t('reset.failed');
             });
         }
     }

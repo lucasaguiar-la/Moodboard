@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agenda - Moodboard</title>
+    <title data-i18n="agenda.agenda_moodboard">Agenda - Moodboard</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,6 +20,9 @@
 
     <!-- Vue.js -->
     <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="../scripts/lang/pt.js"></script>
+    <script src="../scripts/lang/en.js"></script>
+    <script src="../scripts/i18n.js"></script>
 </head>
 <body>
     <!-- Sidebar compartilhada (injetada) -->
@@ -28,7 +31,7 @@
 
     <!-- Agenda Section -->
     <div id="app" class="container py-5">
-        <h2 class="text-center mb-4">Agenda</h2>
+        <h2 class="text-center mb-4">{{ $t('common.agenda') }}</h2>
 
         <div v-if="errorMessage" class="alert alert-danger alert-dismissible mb-3" role="alert">
             {{ errorMessage }}
@@ -55,7 +58,7 @@
 
                         <!-- Weekday headers -->
                         <div class="calendar-grid mb-1">
-                            <div v-for="d in ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']" :key="d"
+                            <div v-for="d in weekdayHeaders" :key="d"
                                  class="text-center text-muted small fw-semibold py-1">{{ d }}</div>
                         </div>
 
@@ -70,7 +73,7 @@
                                  }"
                                  @click="selectDay(cell)">
                                 <div class="small fw-semibold mb-1 cell-day-number" :class="cell.isCurrentMonth ? '' : 'text-muted'">{{ cell.day }}</div>
-                                <i v-if="cell.isStreakDay" class="bi bi-fire streak-badge" title="Dia com atividade concluída"></i>
+                                <i v-if="cell.isStreakDay" class="bi bi-fire streak-badge" :title="$t('agenda.dia_com_atividade_concluida')"></i>
                                 <div v-if="cell.mood" class="text-center lh-1 cell-mood-icon">
                                     <i class="bi mood-icon" :class="moodIcon(cell.mood.title)" :style="{ '--mood-color': moodColor(cell.mood.title) }" :title="moodLabel(cell.mood.title)"></i><span v-if="cell.moods.length > 1" class="mood-count-badge">+{{ cell.moods.length - 1 }}</span>
                                 </div>
@@ -89,7 +92,7 @@
                 <div v-if="!selectedDay" class="card shadow-sm h-100">
                     <div class="card-body d-flex flex-column align-items-center justify-content-center text-muted py-5">
                         <i class="bi bi-calendar3" style="font-size: 2.5rem;"></i>
-                        <p class="mt-3 mb-0 text-center">Clique em um dia para ver os detalhes e compromissos.</p>
+                        <p class="mt-3 mb-0 text-center">{{ $t('agenda.clique_em_um_dia_para') }}</p>
                     </div>
                 </div>
 
@@ -100,7 +103,7 @@
 
                         <!-- Mood -->
                         <div class="mb-3">
-                            <small class="text-muted d-block mb-1">Humor</small>
+                            <small class="text-muted d-block mb-1">{{ $t('agenda.humor') }}</small>
                             <div v-if="selectedDay.moods && selectedDay.moods.length > 0" class="d-flex flex-column gap-2">
                                 <div v-for="(m, i) in selectedDay.moods" :key="i" class="d-flex align-items-center gap-2">
                                     <i class="bi mood-icon" :class="moodIcon(m.title)" :style="{ fontSize: '1.5rem', '--mood-color': moodColor(m.title) }"></i>
@@ -108,12 +111,12 @@
                                     <small class="text-muted ms-auto">{{ formatTime(m.createdAt) }}</small>
                                 </div>
                             </div>
-                            <span v-else class="text-muted small">Nenhum humor registrado neste dia.</span>
+                            <span v-else class="text-muted small">{{ $t('agenda.nenhum_humor_registrado_neste_dia') }}</span>
                         </div>
 
                         <!-- Completed activities -->
                         <div v-if="selectedDay.completions && selectedDay.completions.length > 0" class="mb-3">
-                            <small class="text-muted d-block mb-1">Atividades concluídas</small>
+                            <small class="text-muted d-block mb-1">{{ $t('agenda.atividades_concluidas') }}</small>
                             <ul class="list-unstyled mb-0">
                                 <li v-for="c in selectedDay.completions" :key="c.activityId" class="d-flex align-items-center gap-2 py-1">
                                     <i class="bi bi-check2-circle"></i>
@@ -124,15 +127,15 @@
 
                         <!-- Events -->
                         <div class="mb-3">
-                            <small class="text-muted d-block mb-1">Compromissos</small>
-                            <div v-if="selectedDay.events.length === 0" class="text-muted small">Nenhum compromisso.</div>
+                            <small class="text-muted d-block mb-1">{{ $t('agenda.compromissos') }}</small>
+                            <div v-if="selectedDay.events.length === 0" class="text-muted small">{{ $t('agenda.nenhum_compromisso') }}</div>
                             <draggable tag="ul" class="list-group list-group-flush" :list="selectedDay.events"
                                        handle=".drag-handle" ghost-class="event-ghost" :animation="150"
                                        @end="saveEventOrder">
                                 <li v-for="event in selectedDay.events" :key="event.id"
                                     class="list-group-item d-flex justify-content-between align-items-center px-0 py-1">
                                     <span class="d-flex align-items-center">
-                                        <i class="bi bi-grip-vertical drag-handle me-1" title="Arraste para reordenar"></i>
+                                        <i class="bi bi-grip-vertical drag-handle me-1" :title="$t('agenda.arraste_para_reordenar')"></i>
                                         <span v-if="event.eventTime" class="text-muted small me-2">{{ event.eventTime.substring(0, 5) }}</span>
                                         <span>{{ event.title }}</span>
                                     </span>
@@ -147,7 +150,7 @@
                                 </li>
                             </draggable>
                             <button type="button" class="btn btn-sm btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addEventModal" @click="openAddEvent">
-                                <i class="bi bi-plus-lg"></i> Adicionar compromisso
+                                <i class="bi bi-plus-lg"></i> {{ $t('agenda.adicionar_compromisso') }}
                             </button>
                         </div>
 
@@ -163,22 +166,22 @@
                 <div class="modal-content">
                     <form @submit.prevent="saveEvent">
                         <div class="modal-header">
-                            <h5 class="modal-title">{{ editingEventId ? 'Editar' : 'Adicionar' }} compromisso</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                            <h5 class="modal-title">{{ editingEventId ? $t('agenda.edit_event') : $t('agenda.adicionar_compromisso') }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" :aria-label="$t('common.fechar')"></button>
                         </div>
                         <div class="modal-body">
                             <div class="mb-3">
                                 <input type="text" class="form-control" v-model="newEventTitle"
-                                       placeholder="Título do compromisso" required>
+                                       :placeholder="$t('agenda.titulo_do_compromisso')" required>
                             </div>
                             <div>
                                 <input type="time" class="form-control" v-model="newEventTime">
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ $t('common.cancelar') }}</button>
                             <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-plus-lg"></i> Salvar
+                                <i class="bi bi-plus-lg"></i> {{ $t('common.salvar') }}
                             </button>
                         </div>
                     </form>

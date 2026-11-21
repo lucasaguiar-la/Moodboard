@@ -78,10 +78,10 @@ new Vue({
                 localStorage.removeItem('jwtToken');
                 localStorage.removeItem('userId');
                 window.location.href = 'login.html';
-                throw new Error('Sessao expirada.');
+                throw new Error(I18N.t('err.session'));
             }
             if (!res.ok) {
-                throw new Error('Erro no servidor. Tente novamente.');
+                throw new Error(I18N.t('err.server'));
             }
             return res;
         },
@@ -115,10 +115,8 @@ new Vue({
             const moodId = this.moodTagsMap[this.newNote.mood];
             const now = new Date();
             const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-            const [y, m, d] = this.newNote.date.split('-');
-            const chosenDate = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
             const payload = {
-                title: chosenDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }),
+                title: this.newNote.date,
                 content: this.newNote.text,
                 userId: parseInt(this.userId),
                 moodIds: moodId ? [moodId] : [],
@@ -143,9 +141,7 @@ new Vue({
             .catch(err => { this.errorMessage = err.message; });
         },
         formatDate(dateStr) {
-            if (!dateStr) return '';
-            const date = new Date(dateStr);
-            return date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+            return I18N.formatDate(dateStr, 'long');
         },
         noteMoodTitle(note) {
             return note.moods && note.moods.length > 0 ? note.moods[0].title : null;
@@ -158,7 +154,7 @@ new Vue({
         },
         noteMoodLabel(note) {
             const title = this.noteMoodTitle(note);
-            return title ? window.moodLabel(title) : 'Sem humor';
+            return title ? window.moodLabel(title) : I18N.t('notes.no_mood');
         },
         moodIcon(value) {
             return window.moodIcon(value);
@@ -207,7 +203,7 @@ new Vue({
             .catch(err => { this.errorMessage = err.message; });
         },
         deleteNote(id) {
-            if (!confirm('Deseja excluir esta nota?')) return;
+            if (!confirm(I18N.t('confirm.delete_note'))) return;
             fetch(`/api/notes/${id}`, {
                 method: 'DELETE',
                 headers: this.getAuthHeaders()

@@ -30,6 +30,7 @@ Moodboard é uma aplicação fullstack de registro e acompanhamento de emoções
 - Agenda com calendário mensal, mostrando humor do dia, compromissos e dias em que a sequência de hábitos foi mantida
 - Controle de hidratação: registro de garrafas bebidas no dia, meta diária configurável (em litros ou garrafas) e visualização em uma garrafa que enche conforme a meta é atingida
 - Grupos com listas de tarefas compartilhadas: criação de grupos com código de convite, N listas por grupo, itens com conclusão diária (reset implícito, sem apagar histórico) e uma página de histórico por lista mostrando quem concluiu cada item, em que data e horário
+- Interface em português e inglês, com seletor de idioma (a escolha fica salva no navegador e o e-mail de recuperação de senha sai no idioma escolhido)
 - Navegação por barra lateral fixa no desktop (expande ao passar o mouse) e menu colapsável no mobile
 - Interface responsiva, testada em telas de smartphone, tablet e desktop
 

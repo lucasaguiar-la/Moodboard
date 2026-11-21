@@ -37,10 +37,8 @@ new Vue({
             return Math.min(100, Math.round((this.todayLiters / this.dailyGoalLiters) * 100));
         },
         bottleCardTitle() {
-            if (this.selectedDate === this.todayStr) return 'Garrafas hoje';
-            const [y, m, d] = this.selectedDate.split('-');
-            const date = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
-            return `Garrafas em ${date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+            if (this.selectedDate === this.todayStr) return I18N.t('water.today');
+            return I18N.t('water.on_date', { date: I18N.formatDate(this.selectedDate, 'long') });
         }
     },
     watch: {
@@ -49,6 +47,9 @@ new Vue({
         }
     },
     methods: {
+        formatDay(value) {
+            return I18N.formatDate(value, 'short');
+        },
         getAuthHeaders() {
             const token = localStorage.getItem('jwtToken');
             return {
@@ -61,10 +62,10 @@ new Vue({
                 localStorage.removeItem('jwtToken');
                 localStorage.removeItem('userId');
                 window.location.href = 'login.html';
-                throw new Error('Sessao expirada.');
+                throw new Error(I18N.t('err.session'));
             }
             if (!res.ok) {
-                throw new Error('Erro no servidor. Tente novamente.');
+                throw new Error(I18N.t('err.server'));
             }
             return res;
         },

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro - Moodboard</title>
+    <title data-i18n="register.registro_moodboard">Registro - Moodboard</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,12 +20,16 @@
 
     <!-- Vue.js -->
     <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="../scripts/lang/pt.js"></script>
+    <script src="../scripts/lang/en.js"></script>
+    <script src="../scripts/i18n.js"></script>
 </head>
 <body>
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container">
             <a class="navbar-brand" href="../index.html"><img src="../images/logo/logo/svg/moodboard-horizontal-colorido.svg" alt="Moodboard" class="brand-logo"></a>
+            <div class="lang-switch ms-auto" data-lang-switcher></div>
         </div>
     </nav>
 
@@ -38,34 +42,34 @@
                         <div class="card shadow">
                             <div class="card-body p-4">
 
-                                <h2 class="text-center mb-4">Criar Conta</h2>
+                                <h2 class="text-center mb-4">{{ $t('register.criar_conta') }}</h2>
                                 <form @submit.prevent="handleRegister">
                                     <div class="alert alert-danger" v-if="errorMessage">{{ errorMessage }}</div>
 
                                     <div class="mb-3">
-                                        <label for="firstName" class="form-label">Nome</label>
+                                        <label for="firstName" class="form-label">{{ $t('register.nome') }}</label>
                                         <input type="text" class="form-control" id="firstName" v-model="firstName" required>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="lastName" class="form-label">sobrenome</label>
+                                        <label for="lastName" class="form-label">{{ $t('register.sobrenome') }}</label>
                                         <input type="text" class="form-control" id="lastName" v-model="lastName" required>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="email" class="form-label">E-mail</label>
+                                        <label for="email" class="form-label">{{ $t('common.e_mail') }}</label>
                                         <input type="email" class="form-control" id="email" v-model="email" required>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="password" class="form-label">Senha</label>
+                                        <label for="password" class="form-label">{{ $t('common.senha') }}</label>
                                         <input type="password" class="form-control" id="password" v-model="password" required>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="confirm-password" class="form-label">Confirmar Senha</label>
+                                        <label for="confirm-password" class="form-label">{{ $t('register.confirmar_senha') }}</label>
                                         <input type="password" class="form-control" id="confirm-password" v-model="confirmPassword" required>
                                     </div>
-                                    <button type="submit" class="btn btn-primary w-100">Registrar</button>
+                                    <button type="submit" class="btn btn-primary w-100">{{ $t('common.registrar') }}</button>
                                 </form>
                                 <div class="text-center mt-3">
-                                    <p class="mb-0">Já tem uma conta? <a href="login.html" class="text-decoration-none">Faça login</a></p>
+                                    <p class="mb-0">{{ $t('register.ja_tem_uma_conta') }} <a href="login.html" class="text-decoration-none">{{ $t('register.faca_login') }}</a></p>
                                 </div>
                             </div>
 

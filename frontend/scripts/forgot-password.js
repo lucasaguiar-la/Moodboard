@@ -14,7 +14,7 @@ new Vue({
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ email: this.email })
+                body: JSON.stringify({ email: this.email, lang: I18N.lang })
             })
             .then(response => {
                 if (!response.ok) {
@@ -23,10 +23,10 @@ new Vue({
                 return response.json();
             })
             .then(data => {
-                this.successMessage = data.message;
+                this.successMessage = I18N.t('forgot.success');
             })
             .catch(() => {
-                this.errorMessage = 'Não foi possível processar sua solicitação. Tente novamente.';
+                this.errorMessage = I18N.t('forgot.failed');
             });
         }
     }

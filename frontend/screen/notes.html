@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minhas Notas - Moodboard</title>
+    <title data-i18n="notes.minhas_notas_moodboard">Minhas Notas - Moodboard</title>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,6 +20,9 @@
 
     <!-- Vue.js -->
     <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="../scripts/lang/pt.js"></script>
+    <script src="../scripts/lang/en.js"></script>
+    <script src="../scripts/i18n.js"></script>
 </head>
 <body>
     <!-- Sidebar compartilhada (injetada) -->
@@ -30,7 +33,7 @@
     <div id="app" class="container py-5">
         <div class="row justify-content-center">
             <div class="col-md-8">
-                <h2 class="text-center mb-4">Mural de Emoções</h2>
+                <h2 class="text-center mb-4">{{ $t('notes.mural_de_emocoes') }}</h2>
 
                 <div v-if="errorMessage" class="alert alert-danger alert-dismissible mb-3" role="alert">
                     {{ errorMessage }}
@@ -40,20 +43,20 @@
                 <!-- New Note Form -->
                 <div class="card shadow-sm mb-4">
                     <div class="card-body">
-                        <h5 class="card-title">Nova Anotação</h5>
+                        <h5 class="card-title">{{ $t('notes.nova_anotacao') }}</h5>
                         <form @submit.prevent="addNote" id="note-form">
 
                             <div class="mb-3">
-                                <textarea class="form-control" style="height: 80px; max-height: 120px;" v-model="newNote.text" rows="3" placeholder="Como você está se sentindo hoje?" required></textarea>
+                                <textarea class="form-control" style="height: 80px; max-height: 120px;" v-model="newNote.text" rows="3" :placeholder="$t('notes.como_voce_esta_se_sentindo')" required></textarea>
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Data do registro</label>
+                                <label class="form-label">{{ $t('notes.data_do_registro') }}</label>
                                 <input type="date" class="form-control" v-model="newNote.date" :max="getTodayStr()">
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Qual seu humor?</label>
+                                <label class="form-label">{{ $t('notes.qual_seu_humor') }}</label>
                                 <div class="d-flex flex-wrap justify-content-around gap-2">
                                     <button v-for="m in moods" :key="m.value" type="button"
                                             class="btn btn-lg" style="border-width: 2px;"
@@ -77,7 +80,7 @@
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100">Salvar Nota</button>
+                            <button type="submit" class="btn btn-primary w-100">{{ $t('notes.salvar_nota') }}</button>
 
                         </form>
                     </div>
@@ -86,16 +89,16 @@
                 <!-- Display Notes -->
                 <button type="button" class="memories-toggle mb-3" @click="memoriesOpen = !memoriesOpen"
                         :aria-expanded="memoriesOpen ? 'true' : 'false'" aria-controls="memories-panel">
-                    <span>Suas Memórias</span>
+                    <span>{{ $t('notes.suas_memorias') }}</span>
                     <i class="bi" :class="memoriesOpen ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
                 </button>
 
                 <div id="memories-panel" v-show="memoriesOpen">
 
                 <div class="d-flex justify-content-end align-items-center mb-3">
-                    <label class="form-label mb-0 me-2 small text-muted">Filtrar por humor:</label>
+                    <label class="form-label mb-0 me-2 small text-muted">{{ $t('notes.filtrar_por_humor') }}</label>
                     <select class="form-select form-select-sm w-auto" v-model="moodFilter">
-                        <option value="todos">Todos</option>
+                        <option value="todos">{{ $t('notes.todos') }}</option>
                         <option v-for="m in moods" :key="'f-' + m.value" :value="m.value">
                             {{ moodLabel(m.value) }}
                         </option>
@@ -103,10 +106,10 @@
                 </div>
 
                 <div v-if="notes.length === 0" class="text-center text-muted">
-                    <p>Você ainda não tem nenhuma nota. Comece a escrever!</p>
+                    <p>{{ $t('notes.voce_ainda_nao_tem_nenhuma') }}</p>
                 </div>
                 <div v-else-if="filteredNotes.length === 0" class="text-center text-muted">
-                    <p>Nenhuma nota para este humor.</p>
+                    <p>{{ $t('notes.nenhuma_nota_para_este_humor') }}</p>
                 </div>
 
                 <div class="list-group">
@@ -132,8 +135,8 @@
                         <div v-else>
                             <textarea class="form-control mb-2" v-model="editContent" rows="3"></textarea>
                             <div class="d-flex gap-2">
-                                <button class="btn btn-sm btn-success" @click="saveEdit(note)">Salvar</button>
-                                <button class="btn btn-sm btn-secondary" @click="cancelEdit()">Cancelar</button>
+                                <button class="btn btn-sm btn-success" @click="saveEdit(note)">{{ $t('common.salvar') }}</button>
+                                <button class="btn btn-sm btn-secondary" @click="cancelEdit()">{{ $t('common.cancelar') }}</button>
                             </div>
                         </div>
 

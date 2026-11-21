@@ -13,7 +13,7 @@ new Vue({
             this.errorMessage = '';
 
             if(this.password !== this.confirmPassword) {
-                this.errorMessage = 'As senhas devem ser iguais.';
+                this.errorMessage = I18N.t('register.pw_mismatch');
                 return;
             }
 
@@ -33,12 +33,12 @@ new Vue({
             })
             .then(response => {
                 if (!response.ok) {
-                    throw new Error('Falha no registro. O e-mail pode já estar em uso.');
+                    throw new Error(I18N.t('register.failed'));
                 }
                 return response.json();
             })
             .then(data => {
-                alert('Registro bem-sucedido! Você será redirecionado para a página de login.');
+                alert(I18N.t('register.success'));
                 window.location.href = 'login.html';
             })
             .catch(error => {

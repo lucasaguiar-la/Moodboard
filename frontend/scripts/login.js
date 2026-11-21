@@ -32,7 +32,7 @@ new Vue({
                 window.location.href = 'notes.html';
             })
             .catch(error => {
-                this.errorMessage = 'Falha no login. Verifique seu e-mail e senha.';
+                this.errorMessage = I18N.t('login.failed');
                 console.error('Erro no login:', error);
             });
         }

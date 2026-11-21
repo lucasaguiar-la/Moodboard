@@ -77,7 +77,7 @@ public class UserService {
             user.setResetTokenExpiry(Instant.now().plus(resetTokenExpirationMinutes, ChronoUnit.MINUTES));
             userRepository.save(user);
             try {
-                emailService.sendPasswordResetEmail(user.getEmail(), token);
+                emailService.sendPasswordResetEmail(user.getEmail(), token, request.getLang());
             } catch (Exception e) {
                 // Falha de envio não pode vazar diferença de comportamento entre e-mail existente/inexistente.
             }

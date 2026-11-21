@@ -33,10 +33,10 @@ new Vue({
                 localStorage.removeItem('jwtToken');
                 localStorage.removeItem('userId');
                 window.location.href = 'login.html';
-                throw new Error('Sessao expirada.');
+                throw new Error(I18N.t('err.session'));
             }
             if (!res.ok) {
-                throw new Error('Erro no servidor. Tente novamente.');
+                throw new Error(I18N.t('err.server'));
             }
             return res;
         },
@@ -48,12 +48,10 @@ new Vue({
                 .catch(err => { this.errorMessage = err.message; });
         },
         formatDate(value) {
-            if (!value) return '';
-            return new Date(value).toLocaleDateString('pt-BR');
+            return I18N.formatDate(value, 'short');
         },
         formatTime(value) {
-            if (!value) return '';
-            return new Date(value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            return I18N.formatTime(value);
         },
         goBack() {
             window.history.back();
