@@ -2,6 +2,7 @@ package com.moodboard.app.controller;
 
 import com.moodboard.app.dto.CalendarEventRequest;
 import com.moodboard.app.dto.CalendarEventUpdateRequest;
+import com.moodboard.app.dto.ReorderEventsRequest;
 import com.moodboard.app.model.CalendarEvent;
 import com.moodboard.app.service.CalendarEventService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,12 @@ public class CalendarEventController {
     @PostMapping
     public ResponseEntity<CalendarEvent> createEvent(@RequestBody CalendarEventRequest request) {
         return new ResponseEntity<>(eventService.createEvent(request), HttpStatus.CREATED);
+    }
+
+    @PutMapping("/reorder")
+    public ResponseEntity<Void> reorderEvents(@RequestBody ReorderEventsRequest request) {
+        eventService.reorderEvents(request.getEventIds());
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")

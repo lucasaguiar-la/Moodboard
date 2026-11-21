@@ -2,6 +2,7 @@ package com.moodboard.app.controller;
 
 import com.moodboard.app.dto.ActivityRequest;
 import com.moodboard.app.dto.ActivityResponse;
+import com.moodboard.app.dto.CompletedActivityResponse;
 import com.moodboard.app.model.Activity;
 import com.moodboard.app.service.ActivityService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,6 +53,14 @@ public class ActivityController {
     @GetMapping("/user/{userId}/streak")
     public ResponseEntity<Map<String, Integer>> getStreak(@PathVariable int userId) {
         return ResponseEntity.ok(Map.of("streak", activityService.getStreak(userId)));
+    }
+
+    @GetMapping("/user/{userId}/completions")
+    public ResponseEntity<List<CompletedActivityResponse>> getCompletions(
+            @PathVariable int userId,
+            @RequestParam int year,
+            @RequestParam int month) {
+        return ResponseEntity.ok(activityService.getCompletionsByMonth(userId, year, month));
     }
 
     @GetMapping("/user/{userId}/completed-dates")

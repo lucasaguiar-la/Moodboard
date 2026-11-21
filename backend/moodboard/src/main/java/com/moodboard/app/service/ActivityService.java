@@ -2,6 +2,7 @@ package com.moodboard.app.service;
 
 import com.moodboard.app.dto.ActivityRequest;
 import com.moodboard.app.dto.ActivityResponse;
+import com.moodboard.app.dto.CompletedActivityResponse;
 import com.moodboard.app.model.Activity;
 import com.moodboard.app.model.ActivityCompletion;
 import com.moodboard.app.model.User;
@@ -97,6 +98,12 @@ public class ActivityService {
             }
         }
         return streak;
+    }
+
+    public List<CompletedActivityResponse> getCompletionsByMonth(int userId, int year, int month) {
+        LocalDate start = LocalDate.of(year, month, 1);
+        LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
+        return completionRepository.findCompletionsByUserIdAndDateBetween(userId, start, end);
     }
 
     public List<LocalDate> getCompletedDatesByMonth(int userId, int year, int month) {

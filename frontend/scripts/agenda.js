@@ -1,11 +1,12 @@
 new Vue({
     el: '#app',
+    components: { draggable: window.vuedraggable },
     data: {
         currentYear: new Date().getFullYear(),
         currentMonth: new Date().getMonth() + 1,
         moodsByDate: {},
         eventsByDate: {},
-        streakDates: [],
+        completionsByDate: {},
         selectedDay: null,
         newEventTitle: '',
         newEventTime: '',
@@ -44,13 +45,14 @@ new Vue({
                 const prevMonth = month - 1 === 0 ? 12 : month - 1;
                 const prevYear = month - 1 === 0 ? year - 1 : year;
                 const dateStr = `${prevYear}-${String(prevMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                cells.push({ day, dateStr, isCurrentMonth: false, isToday: false, mood: null, moods: [], events: [], isStreakDay: false });
+                cells.push({ day, dateStr, isCurrentMonth: false, isToday: false, mood: null, moods: [], events: [], completions: [], isStreakDay: false });
             }
 
             // Days of current month
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 const moods = this.moodsByDate[dateStr] || [];
+                const completions = this.completionsByDate[dateStr] || [];
                 cells.push({
                     day: d,
                     dateStr,
@@ -59,7 +61,8 @@ new Vue({
                     moods: moods,
                     mood: moods.length ? moods[moods.length - 1] : null,
                     events: this.eventsByDate[dateStr] || [],
-                    isStreakDay: this.streakDates.includes(dateStr)
+                    completions: completions,
+                    isStreakDay: completions.length > 0
                 });
             }
 
@@ -69,7 +72,7 @@ new Vue({
                 const nextMonth = month + 1 === 13 ? 1 : month + 1;
                 const nextYear = month + 1 === 13 ? year + 1 : year;
                 const dateStr = `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                cells.push({ day: d, dateStr, isCurrentMonth: false, isToday: false, mood: null, moods: [], events: [], isStreakDay: false });
+                cells.push({ day: d, dateStr, isCurrentMonth: false, isToday: false, mood: null, moods: [], events: [], completions: [], isStreakDay: false });
             }
 
             return cells;
@@ -90,6 +93,10 @@ new Vue({
         },
         moodLabel(title) {
             return window.moodLabel(title);
+        },
+        formatTime(dateStr) {
+            if (!dateStr) return '';
+            return new Date(dateStr).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         },
         getAuthHeaders() {
             const token = localStorage.getItem('jwtToken');
@@ -146,14 +153,21 @@ new Vue({
                 this.eventsByDate = map;
             });
 
-            const streakPromise = fetch(`/api/activities/user/${this.userId}/completed-dates?year=${y}&month=${m}`, {
+            const completionsPromise = fetch(`/api/activities/user/${this.userId}/completions?year=${y}&month=${m}`, {
                 headers: this.getAuthHeaders()
             })
             .then(res => this.handleFetch(res))
             .then(res => res.json())
-            .then(dates => { this.streakDates = dates; });
+            .then(data => {
+                const map = {};
+                data.forEach(c => {
+                    if (!map[c.completedDate]) map[c.completedDate] = [];
+                    map[c.completedDate].push({ activityId: c.activityId, title: c.title });
+                });
+                this.completionsByDate = map;
+            });
 
-            Promise.all([moodsPromise, eventsPromise, streakPromise]).catch(err => {
+            Promise.all([moodsPromise, eventsPromise, completionsPromise]).catch(err => {
                 this.errorMessage = err.message;
             });
         },
@@ -167,7 +181,7 @@ new Vue({
             this.selectedDay = null;
             this.moodsByDate = {};
             this.eventsByDate = {};
-            this.streakDates = [];
+            this.completionsByDate = {};
             this.loadMonthData();
         },
         nextMonth() {
@@ -180,7 +194,7 @@ new Vue({
             this.selectedDay = null;
             this.moodsByDate = {};
             this.eventsByDate = {};
-            this.streakDates = [];
+            this.completionsByDate = {};
             this.loadMonthData();
         },
         selectDay(cell) {
@@ -258,6 +272,20 @@ new Vue({
                 this.closeEventModal();
             })
             .catch(err => { this.errorMessage = err.message; });
+        },
+        saveEventOrder() {
+            if (!this.selectedDay) return;
+            const ids = this.selectedDay.events.map(e => e.id);
+            fetch('/api/events/reorder', {
+                method: 'PUT',
+                headers: this.getAuthHeaders(),
+                body: JSON.stringify({ eventIds: ids })
+            })
+            .then(res => this.handleFetch(res))
+            .catch(err => {
+                this.errorMessage = err.message;
+                this.loadMonthData();
+            });
         },
         deleteEvent(id) {
             if (!confirm('Deseja excluir este compromisso?')) return;

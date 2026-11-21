@@ -324,6 +324,18 @@ body {
     vertical-align: top;
     margin-left: 1px;
 }
+.drag-handle {
+    cursor: grab;
+    touch-action: none;
+    color: #adb5bd !important;
+}
+.drag-handle:active {
+    cursor: grabbing;
+}
+.event-ghost {
+    opacity: 0.4;
+    background-color: #e2f5ee;
+}
 .cell-event-dot {
     display: inline-block;
     width: 6px;

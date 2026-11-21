@@ -8,9 +8,13 @@ import com.moodboard.app.repository.CalendarEventRepository;
 import com.moodboard.app.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class CalendarEventService {
@@ -24,7 +28,7 @@ public class CalendarEventService {
     public List<CalendarEvent> getEventsByMonth(int userId, int year, int month) {
         LocalDate start = LocalDate.of(year, month, 1);
         LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
-        return eventRepository.findByUser_IdAndEventDateBetweenOrderByEventDateAscEventTimeAsc(userId, start, end);
+        return eventRepository.findByUser_IdAndEventDateBetweenOrderByEventDateAscSortOrderAscEventTimeAsc(userId, start, end);
     }
 
     public CalendarEvent createEvent(CalendarEventRequest request) {
@@ -47,6 +51,21 @@ public class CalendarEventService {
         event.setEventDate(request.getEventDate());
         event.setEventTime(request.getEventTime());
         return eventRepository.save(event);
+    }
+
+    @Transactional
+    public void reorderEvents(List<Long> eventIds) {
+        if (eventIds == null || eventIds.isEmpty()) return;
+        Map<Long, CalendarEvent> byId = eventRepository.findAllById(eventIds).stream()
+                .collect(Collectors.toMap(CalendarEvent::getId, Function.identity()));
+        for (int i = 0; i < eventIds.size(); i++) {
+            CalendarEvent event = byId.get(eventIds.get(i));
+            if (event == null) {
+                throw new RuntimeException("Evento não encontrado com o id: " + eventIds.get(i));
+            }
+            event.setSortOrder(i);
+        }
+        eventRepository.saveAll(byId.values());
     }
 
     public void deleteEvent(Long id) {

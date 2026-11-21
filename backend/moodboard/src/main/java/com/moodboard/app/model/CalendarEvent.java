@@ -29,6 +29,9 @@ public class CalendarEvent {
     @Column(name = "event_time")
     private LocalTime eventTime;
 
+    @Column(name = "sort_order")
+    private Integer sortOrder;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     @com.fasterxml.jackson.annotation.JsonIgnore

@@ -7,5 +7,5 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface CalendarEventRepository extends JpaRepository<CalendarEvent, Long> {
-    List<CalendarEvent> findByUser_IdAndEventDateBetweenOrderByEventDateAscEventTimeAsc(int userId, LocalDate start, LocalDate end);
+    List<CalendarEvent> findByUser_IdAndEventDateBetweenOrderByEventDateAscSortOrderAscEventTimeAsc(int userId, LocalDate start, LocalDate end);
 }
