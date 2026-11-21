@@ -15,11 +15,11 @@
     <link rel="stylesheet" href="../style/index.css">
 
     <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link href="../vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../vendor/bootstrap-icons/bootstrap-icons.css">
 
     <!-- Vue.js -->
-    <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+    <script src="../vendor/vue/vue.min.js"></script>
     <script src="../scripts/lang/pt.js"></script>
     <script src="../scripts/lang/en.js"></script>
     <script src="../scripts/i18n.js"></script>
@@ -47,7 +47,7 @@
                         <form @submit.prevent="addNote" id="note-form">
 
                             <div class="mb-3">
-                                <textarea class="form-control" style="height: 80px; max-height: 120px;" v-model="newNote.text" rows="3" :placeholder="$t('notes.como_voce_esta_se_sentindo')" required></textarea>
+                                <textarea class="form-control" style="height: 80px; max-height: 120px;" v-model="newNote.text" rows="3" maxlength="5000" :placeholder="$t('notes.como_voce_esta_se_sentindo')" required></textarea>
                             </div>
 
                             <div class="mb-3">
@@ -57,7 +57,7 @@
 
                             <div class="mb-3">
                                 <label class="form-label">{{ $t('notes.qual_seu_humor') }}</label>
-                                <div class="d-flex flex-wrap justify-content-around gap-2">
+                                <div class="mood-picker">
                                     <button v-for="m in moods" :key="m.value" type="button"
                                             class="btn btn-lg" style="border-width: 2px;"
                                             :title="moodLabel(m.value)"
@@ -133,7 +133,7 @@
 
                         <!-- Modo edicao -->
                         <div v-else>
-                            <textarea class="form-control mb-2" v-model="editContent" rows="3"></textarea>
+                            <textarea class="form-control mb-2" v-model="editContent" rows="3" maxlength="5000"></textarea>
                             <div class="d-flex gap-2">
                                 <button class="btn btn-sm btn-success" @click="saveEdit(note)">{{ $t('common.salvar') }}</button>
                                 <button class="btn btn-sm btn-secondary" @click="cancelEdit()">{{ $t('common.cancelar') }}</button>
@@ -162,6 +162,6 @@
 
     <script src="../scripts/mood-colors.js"></script>
     <script src="../scripts/notes.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../vendor/bootstrap/bootstrap.bundle.min.js"></script>
 </body>
 </html>

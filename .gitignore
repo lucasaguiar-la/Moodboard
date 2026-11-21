@@ -55,3 +55,6 @@ build/
 *.min.css
 
 teste.html
+# Bibliotecas de terceiros servidas localmente (devem ir para o repositório)
+!frontend/vendor/**/*.min.js
+!frontend/vendor/**/*.min.css

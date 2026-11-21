@@ -1,6 +1,7 @@
 package com.moodboard.app.controller;
 
 import com.moodboard.app.dto.WaterResponse;
+import com.moodboard.app.security.AccessGuard;
 import com.moodboard.app.service.WaterIntakeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/water")
-@CrossOrigin(origins = "*")
 public class WaterIntakeController {
 
     @Autowired
@@ -23,23 +23,30 @@ public class WaterIntakeController {
     }
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<WaterResponse> getToday(@PathVariable int userId, @RequestParam(required = false) String date) {
+    public ResponseEntity<WaterResponse> getToday(@PathVariable int userId,
+                                                  @RequestParam(required = false) String date,
+                                                  @RequestAttribute("userId") Integer authUserId) {
+        AccessGuard.requireSelf(userId, authUserId);
         return ResponseEntity.ok(waterIntakeService.getCount(userId, parseOrToday(date)));
     }
 
     @PostMapping("/increment")
-    public ResponseEntity<WaterResponse> increment(@RequestParam int userId, @RequestParam(required = false) String date) {
-        return ResponseEntity.ok(waterIntakeService.increment(userId, parseOrToday(date)));
+    public ResponseEntity<WaterResponse> increment(@RequestParam(required = false) String date,
+                                                   @RequestAttribute("userId") Integer authUserId) {
+        return ResponseEntity.ok(waterIntakeService.increment(authUserId, parseOrToday(date)));
     }
 
     @PostMapping("/decrement")
-    public ResponseEntity<WaterResponse> decrement(@RequestParam int userId, @RequestParam(required = false) String date) {
-        return ResponseEntity.ok(waterIntakeService.decrement(userId, parseOrToday(date)));
+    public ResponseEntity<WaterResponse> decrement(@RequestParam(required = false) String date,
+                                                   @RequestAttribute("userId") Integer authUserId) {
+        return ResponseEntity.ok(waterIntakeService.decrement(authUserId, parseOrToday(date)));
     }
 
     @GetMapping("/user/{userId}/history")
     public ResponseEntity<List<WaterResponse>> getHistory(@PathVariable int userId,
-                                                           @RequestParam(defaultValue = "7") int days) {
-        return ResponseEntity.ok(waterIntakeService.getHistory(userId, days));
+                                                          @RequestParam(defaultValue = "7") int days,
+                                                          @RequestAttribute("userId") Integer authUserId) {
+        AccessGuard.requireSelf(userId, authUserId);
+        return ResponseEntity.ok(waterIntakeService.getHistory(userId, Math.max(1, Math.min(days, 365))));
     }
 }

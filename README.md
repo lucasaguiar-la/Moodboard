@@ -94,32 +94,25 @@ Moodboard/
 │       ├── mood-colors.js        # paleta de cores por emoção (compartilhada)
 │       └── ...                   # um script por página, mesmo nome do HTML
 ├── docker-compose.yml
-└── .env
+├── .env.example              # modelo das variáveis de ambiente (copie para .env)
+├── scripts/backup.sh         # backup do banco
+└── .github/workflows/ci.yml  # testes e build a cada push
 ```
 
 ## Configuração
 
-Crie um arquivo `.env` na raiz do projeto com as variáveis abaixo:
+Copie o arquivo de exemplo e preencha os valores:
 
-```env
-DB_NAME=diary_db
-DB_USER=diary_user
-DB_PASSWORD=senha
-JWT_SECRET=string_aleatoria
-
-MAIL_HOST=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USERNAME=seu_email@gmail.com
-MAIL_PASSWORD=senha_de_app
-
-FRONTEND_URL=http://localhost:8420
-RESET_TOKEN_EXPIRATION_MINUTES=30
+```bash
+cp .env.example .env
 ```
 
-Notas:
+O `.env.example` documenta todas as variáveis (banco, JWT, e-mail e URL pública). Pontos importantes:
 
-- `JWT_SECRET` precisa ter no mínimo 32 caracteres (requisito do algoritmo HMAC-SHA256).
-- As variáveis `MAIL_*` alimentam o envio de e-mail de recuperação de senha. Para testes, um serviço como Mailtrap ou Ethereal evita disparar e-mails reais.
+- `JWT_SECRET` é **obrigatório** e precisa ter no mínimo 32 caracteres aleatórios (`openssl rand -base64 48`). A aplicação se recusa a iniciar com um segredo ausente ou fraco. O token expira em 24 h (`JWT_EXPIRATION_MS`).
+- `DB_PASSWORD` deve ser uma senha forte e única. Não há senha padrão no código.
+- As variáveis `MAIL_*` alimentam o envio do e-mail de recuperação de senha; **sem elas o envio não funciona**. Para testes, um serviço como Mailtrap ou Ethereal evita disparar e-mails reais.
+- O Postgres fica acessível apenas em `127.0.0.1:5433` (administração local). Não exponha a porta do banco à internet.
 
 ## Como executar
 
@@ -188,6 +181,23 @@ Authorization: Bearer <token>
 | Água | `GET /api/water/user/{userId}`, `POST /api/water/increment`, `POST /api/water/decrement`, `GET /api/water/user/{userId}/history` |
 | Grupos | `GET /api/groups/user/{userId}`, `GET /api/groups/{groupId}`, `POST /api/groups`, `POST /api/groups/join`, `GET /api/groups/{groupId}/members` |
 | Listas compartilhadas | `GET /api/shared-lists/group/{groupId}`, `POST /api/shared-lists`, `GET /api/shared-lists/{listId}/items`, `POST /api/shared-lists/items`, `DELETE /api/shared-lists/items/{itemId}`, `POST /api/shared-lists/items/{itemId}/complete`, `DELETE /api/shared-lists/items/{itemId}/complete/today`, `GET /api/shared-lists/{listId}/history` |
+
+## Segurança
+
+- **Autorização:** cada requisição usa o usuário do token JWT; o `userId` enviado pelo cliente é ignorado. Rotas `/user/{id}` respondem 403 para outro usuário, e recursos de outra pessoa (notas, eventos, atividades) respondem 404. Grupos e listas exigem ser membro (ou dono, para alterar/excluir).
+- **Validação:** todos os corpos de requisição são validados (tamanhos máximos, e-mail válido, senha de 8 a 72 caracteres); o e-mail é normalizado e único sem distinção de maiúsculas/minúsculas.
+- **Força bruta:** o nginx limita tentativas em login, cadastro, recuperação de senha e entrada em grupo (HTTP 429), e o backend bloqueia temporariamente um e-mail após 5 falhas de login seguidas. O limite usa o IP real do cliente via `CF-Connecting-IP` (faixas do Cloudflare e redes privadas em `frontend/cloudflare-realip.inc`; atualize as faixas do Cloudflare de tempos em tempos).
+- **Cabeçalhos:** CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` e `Permissions-Policy` no nginx. As bibliotecas (Vue, Bootstrap, ícones, SortableJS) são servidas localmente em `frontend/vendor/`, sem CDN. Limitação conhecida: o Vue 2 compila os templates no navegador e exige `'unsafe-eval'` na CSP.
+- **Containers:** backend sem root, reinício automático, banco só em `127.0.0.1`.
+- **Limitações conhecidas / próximos passos:** o token fica em `localStorage` (um cookie HttpOnly com refresh/revogação é o próximo passo), o esquema é gerido por `ddl-auto=update` (migrar para Flyway) e ainda não há verificação de e-mail nem 2FA.
+
+## Operação
+
+```bash
+./scripts/backup.sh          # backup do banco (pg_dump compactado) em ~/moodboard-backups, mantendo os 14 mais recentes
+```
+
+Agende o backup com cron (exemplo no cabeçalho do script). Os testes rodam com `cd backend/moodboard && mvn test` (banco H2 em memória) e a cada push no GitHub Actions (`.github/workflows/ci.yml`).
 
 ## Backlog
 

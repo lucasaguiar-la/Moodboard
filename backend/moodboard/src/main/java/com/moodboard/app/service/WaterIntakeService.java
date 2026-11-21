@@ -5,6 +5,7 @@ import com.moodboard.app.model.User;
 import com.moodboard.app.model.WaterIntake;
 import com.moodboard.app.repository.UserRepository;
 import com.moodboard.app.repository.WaterIntakeRepository;
+import com.moodboard.app.exception.ApiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,7 +24,7 @@ public class WaterIntakeService {
 
     public WaterResponse getCount(int userId, LocalDate date) {
         userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + userId));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + userId));
         return waterIntakeRepository.findByUser_IdAndDate(userId, date)
                 .map(w -> new WaterResponse(w.getId(), w.getDate(), w.getQuantity()))
                 .orElse(new WaterResponse(null, date, 0));
@@ -31,7 +32,7 @@ public class WaterIntakeService {
 
     public WaterResponse increment(int userId, LocalDate date) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + userId));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + userId));
         WaterIntake intake = waterIntakeRepository.findByUser_IdAndDate(userId, date)
                 .orElseGet(() -> {
                     WaterIntake w = new WaterIntake();

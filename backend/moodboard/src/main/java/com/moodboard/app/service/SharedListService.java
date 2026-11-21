@@ -18,6 +18,7 @@ import com.moodboard.app.repository.SharedListItemCompletionRepository;
 import com.moodboard.app.repository.SharedListItemRepository;
 import com.moodboard.app.repository.SharedListRepository;
 import com.moodboard.app.repository.UserRepository;
+import com.moodboard.app.exception.ApiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +56,7 @@ public class SharedListService {
     public SharedListResponse createList(SharedListRequest request) {
         assertMember(request.getGroupId(), request.getUserId());
         Group group = groupRepository.findById(request.getGroupId())
-                .orElseThrow(() -> new RuntimeException("Grupo não encontrado com o id: " + request.getGroupId()));
+                .orElseThrow(() -> ApiException.notFound("Grupo não encontrado com o id: " + request.getGroupId()));
         SharedList list = new SharedList();
         list.setName(request.getName());
         list.setGroup(group);
@@ -88,7 +89,7 @@ public class SharedListService {
 
     public void deleteItem(Long itemId, int userId) {
         SharedListItem item = itemRepository.findById(itemId)
-                .orElseThrow(() -> new RuntimeException("Item não encontrado com o id: " + itemId));
+                .orElseThrow(() -> ApiException.notFound("Item não encontrado com o id: " + itemId));
         assertMember(item.getSharedList().getGroup().getId(), userId);
         completionRepository.deleteAll(completionRepository.findByItem_Id(itemId));
         itemRepository.delete(item);
@@ -96,7 +97,7 @@ public class SharedListService {
 
     public SharedListItemResponse updateItem(Long itemId, UpdateSharedListItemRequest request) {
         SharedListItem item = itemRepository.findById(itemId)
-                .orElseThrow(() -> new RuntimeException("Item não encontrado com o id: " + itemId));
+                .orElseThrow(() -> ApiException.notFound("Item não encontrado com o id: " + itemId));
         assertMember(item.getSharedList().getGroup().getId(), request.getUserId());
         item.setTitle(request.getTitle());
         itemRepository.save(item);
@@ -137,10 +138,10 @@ public class SharedListService {
 
     public void completeItem(Long itemId, int userId) {
         SharedListItem item = itemRepository.findById(itemId)
-                .orElseThrow(() -> new RuntimeException("Item não encontrado com o id: " + itemId));
+                .orElseThrow(() -> ApiException.notFound("Item não encontrado com o id: " + itemId));
         assertMember(item.getSharedList().getGroup().getId(), userId);
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + userId));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + userId));
         LocalDate today = LocalDate.now();
         if (!completionRepository.existsByItem_IdAndCompletedDate(itemId, today)) {
             SharedListItemCompletion completion = new SharedListItemCompletion();
@@ -153,7 +154,7 @@ public class SharedListService {
 
     public void uncompleteItem(Long itemId, int userId) {
         SharedListItem item = itemRepository.findById(itemId)
-                .orElseThrow(() -> new RuntimeException("Item não encontrado com o id: " + itemId));
+                .orElseThrow(() -> ApiException.notFound("Item não encontrado com o id: " + itemId));
         assertMember(item.getSharedList().getGroup().getId(), userId);
         completionRepository.findByItem_IdAndCompletedDate(itemId, LocalDate.now())
                 .ifPresent(completionRepository::delete);
@@ -167,12 +168,12 @@ public class SharedListService {
 
     private SharedList getListOrThrow(Long listId) {
         return sharedListRepository.findById(listId)
-                .orElseThrow(() -> new RuntimeException("Lista não encontrada com o id: " + listId));
+                .orElseThrow(() -> ApiException.notFound("Lista não encontrada com o id: " + listId));
     }
 
     private void assertMember(Long groupId, int userId) {
         if (!groupMemberRepository.existsByGroup_IdAndUser_Id(groupId, userId)) {
-            throw new RuntimeException("Usuário não é membro do grupo com o id: " + groupId);
+            throw ApiException.forbidden("Usuário não é membro do grupo com o id: " + groupId);
         }
     }
 }

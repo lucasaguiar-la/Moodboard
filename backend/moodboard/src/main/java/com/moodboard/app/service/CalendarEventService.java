@@ -6,6 +6,7 @@ import com.moodboard.app.model.CalendarEvent;
 import com.moodboard.app.model.User;
 import com.moodboard.app.repository.CalendarEventRepository;
 import com.moodboard.app.repository.UserRepository;
+import com.moodboard.app.exception.ApiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +34,7 @@ public class CalendarEventService {
 
     public CalendarEvent createEvent(CalendarEventRequest request) {
         User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + request.getUserId()));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + request.getUserId()));
         CalendarEvent event = new CalendarEvent();
         event.setTitle(request.getTitle());
         event.setDescription(request.getDescription());
@@ -43,9 +44,8 @@ public class CalendarEventService {
         return eventRepository.save(event);
     }
 
-    public CalendarEvent updateEvent(Long id, CalendarEventUpdateRequest request) {
-        CalendarEvent event = eventRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Evento não encontrado com o id: " + id));
+    public CalendarEvent updateEvent(Long id, CalendarEventUpdateRequest request, int authUserId) {
+        CalendarEvent event = findOwned(id, authUserId);
         event.setTitle(request.getTitle());
         event.setDescription(request.getDescription());
         event.setEventDate(request.getEventDate());
@@ -54,24 +54,31 @@ public class CalendarEventService {
     }
 
     @Transactional
-    public void reorderEvents(List<Long> eventIds) {
+    public void reorderEvents(List<Long> eventIds, int authUserId) {
         if (eventIds == null || eventIds.isEmpty()) return;
         Map<Long, CalendarEvent> byId = eventRepository.findAllById(eventIds).stream()
                 .collect(Collectors.toMap(CalendarEvent::getId, Function.identity()));
         for (int i = 0; i < eventIds.size(); i++) {
             CalendarEvent event = byId.get(eventIds.get(i));
-            if (event == null) {
-                throw new RuntimeException("Evento não encontrado com o id: " + eventIds.get(i));
+            if (event == null || event.getUser().getId() != authUserId) {
+                throw ApiException.notFound("Evento não encontrado com o id: " + eventIds.get(i));
             }
             event.setSortOrder(i);
         }
         eventRepository.saveAll(byId.values());
     }
 
-    public void deleteEvent(Long id) {
-        if (!eventRepository.existsById(id)) {
-            throw new RuntimeException("Evento não encontrado com o id: " + id);
+    public void deleteEvent(Long id, int authUserId) {
+        eventRepository.delete(findOwned(id, authUserId));
+    }
+
+    /** Evento de outro usuário é tratado como inexistente. */
+    private CalendarEvent findOwned(Long id, int authUserId) {
+        CalendarEvent event = eventRepository.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Evento não encontrado com o id: " + id));
+        if (event.getUser().getId() != authUserId) {
+            throw ApiException.notFound("Evento não encontrado com o id: " + id);
         }
-        eventRepository.deleteById(id);
+        return event;
     }
 }

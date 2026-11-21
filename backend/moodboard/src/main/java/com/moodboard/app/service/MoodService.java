@@ -5,6 +5,7 @@ import com.moodboard.app.model.MoodTag;
 import com.moodboard.app.repository.MoodTagRepository;
 import com.moodboard.app.repository.NoteRepository;
 import com.moodboard.app.repository.UserRepository;
+import com.moodboard.app.exception.ApiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +33,7 @@ public class MoodService {
 
     public List<MoodHistoryResponse> getMoodHistory(int userId, Integer year, Integer month) {
         userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + userId));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + userId));
         return noteRepository.findByUser_Id(userId).stream()
                 .filter(note -> !note.getMoods().isEmpty())
                 .filter(note -> year == null || note.getCreatedAt().getYear() == year)

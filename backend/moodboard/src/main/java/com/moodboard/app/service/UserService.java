@@ -10,14 +10,18 @@ import com.moodboard.app.dto.ResetPasswordRequest;
 import com.moodboard.app.model.User;
 import com.moodboard.app.repository.UserRepository;
 import com.moodboard.app.util.JwtUtil;
+import com.moodboard.app.exception.ApiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import jakarta.annotation.PostConstruct;
+
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -35,35 +39,57 @@ public class UserService {
     @Autowired
     private EmailService emailService;
 
+    @Autowired
+    private LoginAttemptService loginAttempts;
+
+    /** Hash descartável usado para gastar o mesmo tempo quando o e-mail não existe. */
+    private String dummyHash;
+
+    @PostConstruct
+    void init() {
+        dummyHash = passwordEncoder.encode("moodboard-dummy-password");
+    }
+
+    private static String normalizeEmail(String email) {
+        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+    }
+
     @Value("${app.reset-token-expiration-minutes}")
     private long resetTokenExpirationMinutes;
 
     public RegisterResponse register(RegisterRequest request) {
-        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("E-mail já cadastrado.");
+        String email = normalizeEmail(request.getEmail());
+        if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
+            throw ApiException.conflict("E-mail já cadastrado.");
         }
         User newUser = new User();
         newUser.setFirstName(request.getFirstName());
         newUser.setLastName(request.getLastName());
-        newUser.setEmail(request.getEmail());
+        newUser.setEmail(email);
         newUser.setPassword(passwordEncoder.encode(request.getPassword()));
         User saved = userRepository.save(newUser);
         return new RegisterResponse(saved.getId(), saved.getFirstName(), saved.getLastName());
     }
 
     public LoginResponse login(LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Credenciais inválidas."));
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Credenciais inválidas.");
+        String email = normalizeEmail(request.getEmail());
+        if (loginAttempts.isLocked(email)) {
+            throw ApiException.tooManyRequests("Muitas tentativas. Tente novamente em alguns minutos.");
         }
+        User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
+        boolean valid = passwordEncoder.matches(request.getPassword(), user != null ? user.getPassword() : dummyHash);
+        if (user == null || !valid) {
+            loginAttempts.recordFailure(email);
+            throw ApiException.unauthorized("Credenciais inválidas.");
+        }
+        loginAttempts.recordSuccess(email);
         String token = jwtUtil.generateToken(user);
         return new LoginResponse(token, user.getId(), user.getFirstName(), user.getLastName());
     }
 
     public User findUser(int id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + id));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + id));
     }
 
     public List<User> getAllUsers() {
@@ -71,7 +97,7 @@ public class UserService {
     }
 
     public MessageResponse forgotPassword(ForgotPasswordRequest request) {
-        userRepository.findByEmail(request.getEmail()).ifPresent(user -> {
+        userRepository.findByEmailIgnoreCase(normalizeEmail(request.getEmail())).ifPresent(user -> {
             String token = UUID.randomUUID().toString();
             user.setResetToken(token);
             user.setResetTokenExpiry(Instant.now().plus(resetTokenExpirationMinutes, ChronoUnit.MINUTES));
@@ -87,10 +113,10 @@ public class UserService {
 
     public MessageResponse resetPassword(ResetPasswordRequest request) {
         User user = userRepository.findByResetToken(request.getToken())
-                .orElseThrow(() -> new RuntimeException("Token inválido ou expirado."));
+                .orElseThrow(() -> ApiException.badRequest("Token inválido ou expirado."));
 
         if (user.getResetTokenExpiry() == null || user.getResetTokenExpiry().isBefore(Instant.now())) {
-            throw new RuntimeException("Token inválido ou expirado.");
+            throw ApiException.badRequest("Token inválido ou expirado.");
         }
 
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));

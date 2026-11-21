@@ -4,6 +4,7 @@ import com.moodboard.app.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +20,15 @@ public class JwtUtil {
 
     @Value("${jwt.expiration-ms}")
     private long expirationMs;
+
+    /** Falha ao iniciar se o segredo estiver ausente, curto ou for o valor de exemplo do repositório. */
+    @PostConstruct
+    void validateSecret() {
+        if (secret == null || secret.length() < 32 || secret.startsWith("troque-este-valor")) {
+            throw new IllegalStateException(
+                    "JWT_SECRET ausente ou fraco: defina um segredo aleatório com pelo menos 32 caracteres.");
+        }
+    }
 
     public String generateToken(User user) {
         SecretKey key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));

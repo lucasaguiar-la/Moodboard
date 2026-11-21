@@ -467,3 +467,65 @@ body {
 .mobile-topbar .lang-switch button { color: #fff; }
 .mobile-topbar .lang-switch button img { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5); }
 .mobile-topbar .lang-switch button.active { background: #fff; color: #00ad76; }
+
+/* ===== Ajustes de responsividade ===== */
+
+/* Navbars públicas: uma linha só, mesmo em telas estreitas */
+.landing-nav,
+.landing-nav > .container { flex-wrap: nowrap; }
+@media (max-width: 400px) {
+    .brand-logo { height: 28px; }
+    /* só as bandeiras (o código fica no aria-label/title) */
+    .navbar .lang-switch button span { display: none; }
+    .navbar .lang-switch button { padding: 0.3rem 0.45rem; }
+}
+/* Topbar do app em telas muito estreitas */
+@media (max-width: 360px) {
+    .mobile-topbar { padding: 0.5rem 0.75rem; }
+    .mobile-topbar .lang-switch button span { display: none; }
+    .mobile-topbar .lang-switch button { padding: 0.3rem 0.45rem; }
+}
+
+/* Seletor de humor (Notas): 4 colunas no celular, em vez de linhas desiguais */
+.mood-picker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 0.5rem;
+}
+@media (max-width: 575.98px) {
+    .mood-picker {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .mood-picker .btn { width: 100%; }
+}
+
+/* Histórico da lista: no celular cada linha vira um cartão (sem rolagem lateral) */
+@media (max-width: 575.98px) {
+    .table-stack thead { display: none; }
+    .table-stack,
+    .table-stack tbody,
+    .table-stack tr,
+    .table-stack td { display: block; width: 100%; }
+    .table-stack tr {
+        padding: 0.6rem 1rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .table-stack td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.2rem 0;
+        border: none;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+    .table-stack td::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        color: #6c757d;
+        font-size: 0.8rem;
+        text-align: left;
+    }
+}

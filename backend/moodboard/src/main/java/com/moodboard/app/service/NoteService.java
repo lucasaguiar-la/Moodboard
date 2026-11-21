@@ -7,6 +7,7 @@ import com.moodboard.app.model.User;
 import com.moodboard.app.repository.MoodTagRepository;
 import com.moodboard.app.repository.NoteRepository;
 import com.moodboard.app.repository.UserRepository;
+import com.moodboard.app.exception.ApiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +28,7 @@ public class NoteService {
     public NotesForm saveNote(NoteRequest noteRequest) {
 
         User user = userRepository.findById(Math.toIntExact(noteRequest.getUserId()))
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o ID: " + noteRequest.getUserId()));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o ID: " + noteRequest.getUserId()));
 
         NotesForm newNote = new NotesForm();
 
@@ -48,28 +49,33 @@ public class NoteService {
 
     public List<NotesForm> getNotesByUser(int userId) {
         userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + userId));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + userId));
         return noteRepository.findByUser_Id(userId);
     }
 
-    public NotesForm getNoteById(Long id) {
-        return noteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Nota não encontrada com o id: " + id));
+    public NotesForm getNoteById(Long id, int authUserId) {
+        return findOwned(id, authUserId);
     }
 
-    public NotesForm updateNote(Long id, NoteUpdateRequest request) {
-        NotesForm note = noteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Nota não encontrada com o id: " + id));
+    public NotesForm updateNote(Long id, NoteUpdateRequest request, int authUserId) {
+        NotesForm note = findOwned(id, authUserId);
         note.setTitle(request.getTitle());
         note.setContent(request.getContent());
         return noteRepository.save(note);
     }
 
-    public void deleteNote(Long id) {
-        if (!noteRepository.existsById(id)) {
-            throw new RuntimeException("Nota não encontrada com o id: " + id);
+    public void deleteNote(Long id, int authUserId) {
+        noteRepository.delete(findOwned(id, authUserId));
+    }
+
+    /** Nota de outro usuário é tratada como inexistente. */
+    private NotesForm findOwned(Long id, int authUserId) {
+        NotesForm note = noteRepository.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Nota não encontrada com o id: " + id));
+        if (note.getUser().getId() != authUserId) {
+            throw ApiException.notFound("Nota não encontrada com o id: " + id);
         }
-        noteRepository.deleteById(id);
+        return note;
     }
 
 }

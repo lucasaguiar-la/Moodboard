@@ -2,6 +2,7 @@ package com.moodboard.app.controller;
 
 import com.moodboard.app.dto.MoodHistoryResponse;
 import com.moodboard.app.model.MoodTag;
+import com.moodboard.app.security.AccessGuard;
 import com.moodboard.app.service.MoodService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -11,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/moods")
-@CrossOrigin(origins = "*")
 public class MoodController {
 
     @Autowired
@@ -26,7 +26,9 @@ public class MoodController {
     public ResponseEntity<List<MoodHistoryResponse>> getMoodHistory(
             @PathVariable int userId,
             @RequestParam(required = false) Integer year,
-            @RequestParam(required = false) Integer month) {
+            @RequestParam(required = false) Integer month,
+            @RequestAttribute("userId") Integer authUserId) {
+        AccessGuard.requireSelf(userId, authUserId);
         return ResponseEntity.ok(moodService.getMoodHistory(userId, year, month));
     }
 }

@@ -7,6 +7,9 @@ RUN mvn package -DskipTests
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
-COPY --from=build /app/target/moodboard-0.0.1-SNAPSHOT.jar app.jar
+# O processo roda sem privilégios de root
+RUN useradd --system --uid 10001 --no-create-home app
+COPY --from=build --chown=app:app /app/target/moodboard-0.0.1-SNAPSHOT.jar app.jar
+USER app
 EXPOSE 8421
 ENTRYPOINT ["java", "-jar", "app.jar"]

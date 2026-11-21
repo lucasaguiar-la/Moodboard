@@ -9,6 +9,7 @@ import com.moodboard.app.model.User;
 import com.moodboard.app.repository.ActivityCompletionRepository;
 import com.moodboard.app.repository.ActivityRepository;
 import com.moodboard.app.repository.UserRepository;
+import com.moodboard.app.exception.ApiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +30,7 @@ public class ActivityService {
 
     public List<ActivityResponse> getActivitiesByUser(int userId) {
         userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + userId));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + userId));
         LocalDate today = LocalDate.now();
         return activityRepository.findByUser_Id(userId).stream()
                 .map(a -> new ActivityResponse(
@@ -43,25 +44,31 @@ public class ActivityService {
 
     public Activity createActivity(ActivityRequest request) {
         User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + request.getUserId()));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + request.getUserId()));
         Activity activity = new Activity();
         activity.setTitle(request.getTitle());
         activity.setUser(user);
         return activityRepository.save(activity);
     }
 
-    public void deleteActivity(Long id) {
-        if (!activityRepository.existsById(id)) {
-            throw new RuntimeException("Atividade não encontrada com o id: " + id);
+    public void deleteActivity(Long id, int authUserId) {
+        activityRepository.delete(findOwned(id, authUserId));
+    }
+
+    /** Atividade de outro usuário é tratada como inexistente. */
+    private Activity findOwned(Long id, int authUserId) {
+        Activity activity = activityRepository.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Atividade não encontrada com o id: " + id));
+        if (activity.getUser().getId() != authUserId) {
+            throw ApiException.notFound("Atividade não encontrada com o id: " + id);
         }
-        activityRepository.deleteById(id);
+        return activity;
     }
 
     public void completeActivity(Long activityId, int userId) {
-        Activity activity = activityRepository.findById(activityId)
-                .orElseThrow(() -> new RuntimeException("Atividade não encontrada com o id: " + activityId));
+        Activity activity = findOwned(activityId, userId);
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + userId));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + userId));
         LocalDate today = LocalDate.now();
         if (!completionRepository.existsByActivity_IdAndUser_IdAndCompletedDate(activityId, userId, today)) {
             ActivityCompletion completion = new ActivityCompletion();

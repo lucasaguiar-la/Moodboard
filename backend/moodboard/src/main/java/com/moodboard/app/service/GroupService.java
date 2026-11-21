@@ -11,6 +11,7 @@ import com.moodboard.app.model.User;
 import com.moodboard.app.repository.GroupMemberRepository;
 import com.moodboard.app.repository.GroupRepository;
 import com.moodboard.app.repository.UserRepository;
+import com.moodboard.app.exception.ApiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,13 +43,13 @@ public class GroupService {
     public GroupResponse getGroup(Long groupId, int userId) {
         assertMember(groupId, userId);
         Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupo não encontrado com o id: " + groupId));
+                .orElseThrow(() -> ApiException.notFound("Grupo não encontrado com o id: " + groupId));
         return toResponse(group);
     }
 
     public GroupResponse createGroup(CreateGroupRequest request) {
         User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + request.getUserId()));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + request.getUserId()));
 
         Group group = new Group();
         group.setName(request.getName());
@@ -66,9 +67,9 @@ public class GroupService {
 
     public GroupResponse joinGroup(JoinGroupRequest request) {
         User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o id: " + request.getUserId()));
+                .orElseThrow(() -> ApiException.notFound("Usuário não encontrado com o id: " + request.getUserId()));
         Group group = groupRepository.findByInviteCode(request.getInviteCode())
-                .orElseThrow(() -> new RuntimeException("Grupo não encontrado com o código de convite: " + request.getInviteCode()));
+                .orElseThrow(() -> ApiException.notFound("Grupo não encontrado com o código de convite: " + request.getInviteCode()));
 
         if (!groupMemberRepository.existsByGroup_IdAndUser_Id(group.getId(), request.getUserId())) {
             GroupMember member = new GroupMember();
@@ -87,7 +88,7 @@ public class GroupService {
     public GroupResponse updateGroup(Long groupId, UpdateGroupRequest request) {
         assertOwner(groupId, request.getUserId());
         Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupo não encontrado com o id: " + groupId));
+                .orElseThrow(() -> ApiException.notFound("Grupo não encontrado com o id: " + groupId));
         group.setName(request.getName());
         groupRepository.save(group);
         return toResponse(group);
@@ -104,26 +105,26 @@ public class GroupService {
     public void removeMember(Long groupId, int memberUserId, int requestingUserId) {
         assertOwner(groupId, requestingUserId);
         Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupo não encontrado com o id: " + groupId));
+                .orElseThrow(() -> ApiException.notFound("Grupo não encontrado com o id: " + groupId));
         if (group.getOwner().getId() == memberUserId) {
-            throw new RuntimeException("Não é possível remover o criador do grupo.");
+            throw ApiException.badRequest("Não é possível remover o criador do grupo.");
         }
         GroupMember member = groupMemberRepository.findByGroup_IdAndUser_Id(groupId, memberUserId)
-                .orElseThrow(() -> new RuntimeException("Membro não encontrado neste grupo."));
+                .orElseThrow(() -> ApiException.notFound("Membro não encontrado neste grupo."));
         groupMemberRepository.delete(member);
     }
 
     private void assertMember(Long groupId, int userId) {
         if (!groupMemberRepository.existsByGroup_IdAndUser_Id(groupId, userId)) {
-            throw new RuntimeException("Usuário não é membro do grupo com o id: " + groupId);
+            throw ApiException.forbidden("Usuário não é membro do grupo com o id: " + groupId);
         }
     }
 
     private void assertOwner(Long groupId, int userId) {
         Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new RuntimeException("Grupo não encontrado com o id: " + groupId));
+                .orElseThrow(() -> ApiException.notFound("Grupo não encontrado com o id: " + groupId));
         if (group.getOwner().getId() != userId) {
-            throw new RuntimeException("Apenas o criador do grupo pode realizar esta ação.");
+            throw ApiException.forbidden("Apenas o criador do grupo pode realizar esta ação.");
         }
     }
 
