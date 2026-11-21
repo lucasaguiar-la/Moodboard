@@ -64,9 +64,9 @@
 
     root.innerHTML =
         '<aside class="sidebar d-none d-lg-flex" aria-label="Navegação principal">'
-        +   '<span class="sidebar-brand" title="Meu Diário">'
-        +     '<i class="bi bi-journal-text"></i>'
-        +     '<span class="sidebar-label">Meu Diário</span>'
+        +   '<span class="sidebar-brand" title="Moodboard">'
+        +     '<i class="bi bi-palette2"></i>'
+        +     '<span class="sidebar-label">Moodboard</span>'
         +   '</span>'
         +   '<ul class="sidebar-nav">' + desktopLinks() + '</ul>'
         +   '<div class="sidebar-spacer"></div>'
@@ -76,7 +76,7 @@
         +   '</button>'
         + '</aside>'
         + '<nav class="mobile-topbar d-flex d-lg-none">'
-        +   '<span class="mobile-brand"><i class="bi bi-journal-text"></i> Meu Diário</span>'
+        +   '<span class="mobile-brand"><i class="bi bi-palette2"></i> Moodboard</span>'
         +   '<button class="mobile-toggler" type="button" data-bs-toggle="collapse" '
         +     'data-bs-target="#mobileNavLinks" aria-controls="mobileNavLinks" '
         +     'aria-expanded="false" aria-label="Abrir menu">'

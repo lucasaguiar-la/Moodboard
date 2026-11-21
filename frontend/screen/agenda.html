@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agenda - Diário de Emoções</title>
+    <title>Agenda - Moodboard</title>
     <link rel="shortcut icon" href="../images/main-logo.ico" type="image/x-icon">
     <link rel="stylesheet" href="../style/index.css">
 
@@ -64,8 +64,8 @@
                                  @click="selectDay(cell)">
                                 <div class="small fw-semibold mb-1 cell-day-number" :class="cell.isCurrentMonth ? '' : 'text-muted'">{{ cell.day }}</div>
                                 <i v-if="cell.isStreakDay" class="bi bi-fire streak-badge" title="Dia com atividade concluída"></i>
-                                <div v-if="cell.mood" class="text-center lh-1 cell-mood-emoji">
-                                    {{ cell.mood.emoji }}<span v-if="cell.moods.length > 1" class="mood-count-badge">+{{ cell.moods.length - 1 }}</span>
+                                <div v-if="cell.mood" class="text-center lh-1 cell-mood-icon">
+                                    <i class="bi mood-icon" :class="moodIcon(cell.mood.title)" :style="{ '--mood-color': moodColor(cell.mood.title) }" :title="moodLabel(cell.mood.title)"></i><span v-if="cell.moods.length > 1" class="mood-count-badge">+{{ cell.moods.length - 1 }}</span>
                                 </div>
                                 <div v-if="cell.events.length > 0" class="d-flex flex-wrap gap-1 mt-1">
                                     <span v-for="(e, i) in cell.events.slice(0, 3)" :key="i" class="cell-event-dot"></span>
@@ -96,8 +96,8 @@
                             <small class="text-muted d-block mb-1">Humor</small>
                             <div v-if="selectedDay.moods && selectedDay.moods.length > 0" class="d-flex flex-column gap-2">
                                 <div v-for="(m, i) in selectedDay.moods" :key="i" class="d-flex align-items-center gap-2">
-                                    <span style="font-size: 1.5rem;">{{ m.emoji }}</span>
-                                    <span class="text-capitalize">{{ m.title }}</span>
+                                    <i class="bi mood-icon" :class="moodIcon(m.title)" :style="{ fontSize: '1.5rem', '--mood-color': moodColor(m.title) }"></i>
+                                    <span>{{ moodLabel(m.title) }}</span>
                                 </div>
                             </div>
                             <span v-else class="text-muted small">Nenhum humor registrado neste dia.</span>
@@ -170,12 +170,13 @@
         <div class="container">
             <div class="row">
                 <div class="text-center">
-                    <p class="mb-0">Diary&copy;2026</p>
+                    <p class="mb-0">Moodboard&copy;2026</p>
                 </div>
             </div>
         </div>
     </footer>
 
+    <script src="../scripts/mood-colors.js"></script>
     <script src="../scripts/agenda.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

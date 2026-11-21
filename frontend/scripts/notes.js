@@ -7,15 +7,16 @@ new Vue({
             date: ''
         },
         moods: [
-            { value: 'feliz',    icon: 'bi-emoji-smile' },
-            { value: 'amor',     icon: 'bi-emoji-heart-eyes' },
-            { value: 'calmo',    icon: 'bi-emoji-sunglasses' },
-            { value: 'surpresa', icon: 'bi-stars' },
-            { value: 'neutro',   icon: 'bi-emoji-neutral' },
-            { value: 'ansioso',  icon: 'bi-emoji-dizzy' },
-            { value: 'triste',   icon: 'bi-emoji-frown' },
-            { value: 'raiva',    icon: 'bi-emoji-angry' }
+            { value: 'feliz' },
+            { value: 'amor' },
+            { value: 'calmo' },
+            { value: 'surpresa' },
+            { value: 'neutro' },
+            { value: 'ansioso' },
+            { value: 'triste' },
+            { value: 'raiva' }
         ],
+        memoriesOpen: false,
         moodFilter: 'todos',
         notes: [],
         moodTagsMap: {},
@@ -30,21 +31,17 @@ new Vue({
             window.location.href = 'login.html';
             return;
         }
-        this.newNote.date = this.todayStr;
+        // A data do registro sempre começa no dia atual; só texto e humor são rascunho.
+        localStorage.removeItem('noteDraftDate');
+        this.newNote.date = this.getTodayStr();
         const draftText = localStorage.getItem('noteDraftText');
         if (draftText) this.newNote.text = draftText;
         const draftMood = localStorage.getItem('noteDraftMood');
         if (draftMood) this.newNote.mood = draftMood;
-        const draftDate = localStorage.getItem('noteDraftDate');
-        if (draftDate) this.newNote.date = draftDate;
         this.loadMoods();
         this.loadNotes();
     },
     computed: {
-        todayStr() {
-            const now = new Date();
-            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        },
         filteredNotes() {
             const list = this.moodFilter === 'todos'
                 ? this.notes
@@ -62,12 +59,13 @@ new Vue({
         },
         'newNote.mood'(value) {
             localStorage.setItem('noteDraftMood', value);
-        },
-        'newNote.date'(value) {
-            localStorage.setItem('noteDraftDate', value);
         }
     },
     methods: {
+        getTodayStr() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        },
         getAuthHeaders() {
             const token = localStorage.getItem('jwtToken');
             return {
@@ -138,10 +136,9 @@ new Vue({
                 this.notes.push(savedNote);
                 this.newNote.text = '';
                 this.newNote.mood = 'neutro';
-                this.newNote.date = this.todayStr;
+                this.newNote.date = this.getTodayStr();
                 localStorage.removeItem('noteDraftText');
                 localStorage.removeItem('noteDraftMood');
-                localStorage.removeItem('noteDraftDate');
             })
             .catch(err => { this.errorMessage = err.message; });
         },
@@ -150,19 +147,32 @@ new Vue({
             const date = new Date(dateStr);
             return date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
         },
-        getMoodDisplay(note) {
-            if (note.moods && note.moods.length > 0) {
-                return note.moods[0].emoji + ' ' + note.moods[0].title;
-            }
-            return '🤔 Sem humor';
+        noteMoodTitle(note) {
+            return note.moods && note.moods.length > 0 ? note.moods[0].title : null;
+        },
+        noteMoodIcon(note) {
+            return window.moodIcon(this.noteMoodTitle(note));
+        },
+        noteMoodColor(note) {
+            return window.moodColor(this.noteMoodTitle(note));
+        },
+        noteMoodLabel(note) {
+            const title = this.noteMoodTitle(note);
+            return title ? window.moodLabel(title) : 'Sem humor';
+        },
+        moodIcon(value) {
+            return window.moodIcon(value);
         },
         moodColor(value) {
-            const c = window.MOOD_COLORS[value];
-            return c ? c.base : '#6C757D';
+            return window.moodColor(value);
         },
         moodLabel(value) {
+            return window.moodLabel(value);
+        },
+        moodBtnIconColor(value) {
             const c = window.MOOD_COLORS[value];
-            return c ? c.label : value;
+            if (!c) return window.MOOD_FALLBACK_COLOR;
+            return this.newNote.mood === value ? c.text : c.base;
         },
         moodBtnStyle(value) {
             const c = window.MOOD_COLORS[value];

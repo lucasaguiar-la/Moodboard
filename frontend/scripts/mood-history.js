@@ -23,7 +23,7 @@ new Vue({
                 const mood = entry.moods && entry.moods[0];
                 if (!mood) return;
                 if (!counts[mood.title]) {
-                    counts[mood.title] = { title: mood.title, emoji: mood.emoji, count: 0 };
+                    counts[mood.title] = { title: mood.title, count: 0 };
                 }
                 counts[mood.title].count++;
             });
@@ -32,7 +32,7 @@ new Vue({
                 .map(m => ({
                     ...m,
                     percent: total ? Math.round((m.count / total) * 100) : 0,
-                    color: window.MOOD_COLORS[m.title] ? window.MOOD_COLORS[m.title].base : '#6C757D'
+                    color: window.moodColor(m.title)
                 }))
                 .sort((a, b) => b.count - a.count);
         },
@@ -41,6 +41,15 @@ new Vue({
         }
     },
     methods: {
+        moodIcon(title) {
+            return window.moodIcon(title);
+        },
+        moodColor(title) {
+            return window.moodColor(title);
+        },
+        moodLabel(title) {
+            return window.moodLabel(title);
+        },
         getAuthHeaders() {
             const token = localStorage.getItem('jwtToken');
             return {

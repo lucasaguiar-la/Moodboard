@@ -1,12 +1,29 @@
 window.MOOD_COLORS = {
-    feliz:    { base: '#F5B301', text: '#212529', label: 'Felicidade' },
-    amor:     { base: '#D14E93', text: '#FFFFFF', label: 'Amor' },
-    calmo:    { base: '#2E9E5B', text: '#FFFFFF', label: 'Calma' },
-    surpresa: { base: '#E8710A', text: '#FFFFFF', label: 'Surpresa' },
-    neutro:   { base: '#6C757D', text: '#FFFFFF', label: 'Neutralidade' },
-    ansioso:  { base: '#343A40', text: '#FFFFFF', label: 'Ansiedade' },
-    triste:   { base: '#4267B2', text: '#FFFFFF', label: 'Tristeza' },
-    raiva:    { base: '#D64545', text: '#FFFFFF', label: 'Raiva' }
+    feliz:    { base: '#FFD43B', text: '#212529', label: 'Felicidade',   icon: 'bi-sun' },
+    amor:     { base: '#E85D75', text: '#FFFFFF', label: 'Amor',         icon: 'bi-heart' },
+    calmo:    { base: '#72BFA3', text: '#212529', label: 'Calma',        icon: 'bi-water' },
+    surpresa: { base: '#A78BFA', text: '#212529', label: 'Surpresa',     icon: 'bi-stars' },
+    neutro:   { base: '#9CA3AF', text: '#212529', label: 'Neutralidade', icon: 'bi-dash-circle' },
+    ansioso:  { base: '#F59E0B', text: '#212529', label: 'Ansiedade',    icon: 'bi-activity' },
+    triste:   { base: '#4682B4', text: '#FFFFFF', label: 'Tristeza',     icon: 'bi-cloud-rain' },
+    raiva:    { base: '#DC2626', text: '#FFFFFF', label: 'Raiva',        icon: 'bi-lightning-charge' }
+};
+
+window.MOOD_FALLBACK_COLOR = '#9CA3AF';
+
+window.moodIcon = function (title) {
+    const c = window.MOOD_COLORS[title];
+    return c ? c.icon : 'bi-question-circle';
+};
+
+window.moodColor = function (title) {
+    const c = window.MOOD_COLORS[title];
+    return c ? c.base : window.MOOD_FALLBACK_COLOR;
+};
+
+window.moodLabel = function (title) {
+    const c = window.MOOD_COLORS[title];
+    return c ? c.label : title;
 };
 
 window.moodSoftBg = function (title, alpha) {

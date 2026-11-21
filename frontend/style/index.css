@@ -37,6 +37,38 @@ body {
     color: var(--primary-clr) !important;
 }
 
+/* Ícones de humor: cor definida por --mood-color (sobrepõe a regra .card-body i) */
+.mood-icon {
+    color: var(--mood-color, #9CA3AF);
+}
+.card-body i.mood-icon {
+    color: var(--mood-color, #9CA3AF) !important;
+}
+
+/* Barra colapsável "Suas Memórias" */
+.memories-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    background-color: #00ad76;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.memories-toggle:hover {
+    background-color: #00966a;
+}
+.memories-toggle:focus-visible {
+    outline: 3px solid #8dffdb;
+    outline-offset: 2px;
+}
+
 .footer {
     margin-top: auto;
     background-color: var(--background-primary);
@@ -283,7 +315,7 @@ body {
     color: #fd7e14;
     font-size: 0.7rem;
 }
-.cell-mood-emoji {
+.cell-mood-icon {
     font-size: 1rem;
 }
 .mood-count-badge {
@@ -313,7 +345,7 @@ body {
         right: 2px;
         font-size: 0.55rem;
     }
-    .cell-mood-emoji {
+    .cell-mood-icon {
         font-size: 0.8rem;
     }
     .cell-event-dot {

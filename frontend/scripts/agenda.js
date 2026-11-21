@@ -82,6 +82,15 @@ new Vue({
         }
     },
     methods: {
+        moodIcon(title) {
+            return window.moodIcon(title);
+        },
+        moodColor(title) {
+            return window.moodColor(title);
+        },
+        moodLabel(title) {
+            return window.moodLabel(title);
+        },
         getAuthHeaders() {
             const token = localStorage.getItem('jwtToken');
             return {

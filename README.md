@@ -1,11 +1,11 @@
-# Meu Diário
+# Moodboard
 
-Meu Diário é uma aplicação fullstack de diário de emoções. Permite registrar anotações diárias associadas a um estado de humor, acompanhar padrões emocionais ao longo do tempo, manter hábitos com sequência de dias consecutivos, organizar compromissos num calendário e controlar a ingestão diária de água, tudo em um só lugar.
+Moodboard é uma aplicação fullstack de registro e acompanhamento de emoções e rotina. Permite registrar anotações diárias associadas a um estado de humor, acompanhar padrões emocionais ao longo do tempo, manter hábitos com sequência de dias consecutivos, organizar compromissos num calendário e controlar a ingestão diária de água, tudo em um só lugar.
 
 ## Preview
 
 <div style="max-width: 700px; overflow: hidden;">
-  <img src="./frontend/images/homepage-preview.png" alt="Página inicial do Meu Diário" style="width: 100%; height: auto;">
+  <img src="./frontend/images/homepage-preview.png" alt="Página inicial do Moodboard" style="width: 100%; height: auto;">
 </div>
 
 ## Tecnologias
@@ -49,12 +49,12 @@ O backend nunca é exposto diretamente ao host: todo o tráfego passa pelo nginx
 ## Estrutura do projeto
 
 ```text
-Project-Diary/
+Moodboard/
 ├── backend/
-│   └── Diary/
+│   └── moodboard/
 │       ├── Dockerfile
 │       ├── pom.xml
-│       └── src/main/java/com/meudiario/Diary/
+│       └── src/main/java/com/moodboard/app/
 │           ├── controller/       # endpoints REST
 │           ├── database/         # seed inicial de emoções
 │           ├── dto/              # objetos de request e response
@@ -126,7 +126,7 @@ Sobe todos os serviços com um único comando. O nginx serve o frontend na porta
 docker compose up -d --build
 ```
 
-Acompanhe os logs até a mensagem `Started DiaryApplication`:
+Acompanhe os logs até a mensagem `Started MoodboardApplication`:
 
 ```bash
 docker compose logs -f backend
@@ -152,7 +152,7 @@ docker compose up -d --build backend
 **Backend:**
 
 ```bash
-cd backend/Diary
+cd backend/moodboard
 ./mvnw spring-boot:run
 ```
 
