@@ -1,213 +1,139 @@
+🇧🇷 [Leia em Português](README.pt-BR.md)
+
 <p align="left">
-  <img src="./frontend/images/logo/logo/png/moodboard-horizontal-colorido-600.png" alt="Moodboard" width="300">
+  <img src="./frontend/images/logo/logo/png/moodboard-horizontal-colorido-600.png" alt="Moodboard" width="280">
 </p>
 
-# Moodboard
+[![CI](https://github.com/lucasaguiar-la/Project-Diary/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasaguiar-la/Project-Diary/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Moodboard é uma aplicação fullstack de registro e acompanhamento de emoções e rotina. Permite registrar anotações diárias associadas a um estado de humor, acompanhar padrões emocionais ao longo do tempo, manter hábitos com sequência de dias consecutivos, organizar compromissos num calendário e controlar a ingestão diária de água, tudo em um só lugar.
+Moodboard is a full-stack web app for tracking how you feel and what you do each day. You write short notes tagged with one of eight moods, keep daily habits with streaks, plan appointments in a calendar, log water intake, and share checklists with other people in invite-only groups. The interface is available in English and Brazilian Portuguese.
 
-## Preview
+<img src="./frontend/images/homepage-preview%20(en-US).png" alt="Moodboard landing page" width="720">
 
-<div style="max-width: 700px; overflow: hidden;">
-  <img src="./frontend/images/homepage-preview.png" alt="Página inicial do Moodboard" style="width: 100%; height: auto;">
-</div>
+## Features
 
-## Tecnologias
+- **Mood board:** notes tagged with one of eight emotions, each with its own color and icon, plus filtering by mood.
+- **Mood history:** dominant mood and distribution over time.
+- **Habits:** daily activities with a streak counter and a "pending today" view.
+- **Calendar:** monthly view showing each day's moods (with the time they were logged), completed habits and appointments, which can be reordered by drag and drop.
+- **Water tracking:** bottles per day against a configurable goal, shown as a bottle that fills up.
+- **Groups and shared lists:** invite codes, several lists per group, items that reset every day without losing history, and a per-list log of who completed what and when.
+- **Accounts:** sign up, log in and password recovery by e-mail.
+- **Bilingual and responsive:** English and pt-BR with locale-aware dates (MM/DD/YYYY vs. DD/MM/YYYY), usable from phone to desktop.
 
-- **Backend:** Java 17, Spring Boot 3.4, Spring Data JPA
-- **Frontend:** Vue.js 2 (via CDN, sem build step), Bootstrap 5, Bootstrap Icons
-- **Banco de dados:** PostgreSQL 16
-- **Autenticação:** JWT (JJWT), BCrypt para hash de senha
-- **E-mail:** Spring Mail (SMTP), usado no fluxo de recuperação de senha
-- **Infraestrutura:** Docker, Docker Compose, nginx (proxy reverso e servidor de arquivos estáticos)
+## Architecture
 
-## Funcionalidades
-
-- Cadastro, login e recuperação de senha por e-mail com token temporário
-- Mural de emoções: anotações diárias associadas a uma de 8 emoções (feliz, amor, calma, surpresa, neutralidade, ansiedade, tristeza, raiva), cada uma com uma cor baseada em teoria das cores, legenda visual e filtro por humor
-- Histórico de humor com cards coloridos por emoção, humor predominante e distribuição de humor no período
-- Dashboard de hábitos: cadastro de atividades diárias, sequência de dias consecutivos ("Constância"), pendências do dia e total de hábitos cadastrados
-- Agenda com calendário mensal, mostrando humor do dia, compromissos e dias em que a sequência de hábitos foi mantida
-- Controle de hidratação: registro de garrafas bebidas no dia, meta diária configurável (em litros ou garrafas) e visualização em uma garrafa que enche conforme a meta é atingida
-- Grupos com listas de tarefas compartilhadas: criação de grupos com código de convite, N listas por grupo, itens com conclusão diária (reset implícito, sem apagar histórico) e uma página de histórico por lista mostrando quem concluiu cada item, em que data e horário
-- Interface em português e inglês, com seletor de idioma (a escolha fica salva no navegador e o e-mail de recuperação de senha sai no idioma escolhido)
-- Navegação por barra lateral fixa no desktop (expande ao passar o mouse) e menu colapsável no mobile
-- Interface responsiva, testada em telas de smartphone, tablet e desktop
-
-## Arquitetura
-
-```
-Navegador
-  |
-  v
-nginx : 8420 (host)
-  |-- /* ---------> arquivos estáticos (HTML, JS, CSS)
-  |-- /api/* -----> backend : 8421 (interno)
-                        |
-                        v
-                   PostgreSQL : 5432 (interno)
-                   exposto em 5433 no host para acesso administrativo
+```mermaid
+flowchart LR
+    B[Browser] --> N["nginx :8420<br/>static files, rate limiting,<br/>security headers"]
+    N -->|/api/*| A["Spring Boot API :8421"]
+    A --> P[("PostgreSQL 16")]
+    A -.->|SMTP| M[Mail server]
 ```
 
-O backend nunca é exposto diretamente ao host: todo o tráfego passa pelo nginx.
+nginx is the only entry point: it serves the frontend and proxies `/api` to the backend, which is never published to the host. PostgreSQL is bound to `127.0.0.1` for local administration only.
 
-## Estrutura do projeto
+| Layer | Stack |
+|---|---|
+| Backend | Java 17, Spring Boot 3.4, Spring Data JPA, Bean Validation |
+| Auth | JWT (JJWT), BCrypt |
+| Database | PostgreSQL 16 |
+| Frontend | Vue 2 (no build step), Bootstrap 5, Bootstrap Icons, all served locally from `frontend/vendor/` |
+| Infrastructure | Docker Compose, nginx |
+| Tests / CI | JUnit 5 + MockMvc on H2, GitHub Actions |
 
-```text
-Moodboard/
-├── backend/
-│   └── moodboard/
-│       ├── Dockerfile
-│       ├── pom.xml
-│       └── src/main/java/com/moodboard/app/
-│           ├── controller/       # endpoints REST
-│           ├── database/         # seed inicial de emoções
-│           ├── dto/              # objetos de request e response
-│           ├── filter/           # validação de JWT
-│           ├── model/            # entidades JPA
-│           ├── repository/       # interfaces Spring Data
-│           ├── service/          # regras de negócio
-│           └── util/             # geração e validação de token
-├── frontend/
-│   ├── Dockerfile
-│   ├── nginx.conf
-│   ├── index.html                # landing page
-│   ├── images/
-│   ├── style/
-│   │   └── index.css             # estilos compartilhados por todas as páginas
-│   ├── screen/
-│   │   ├── login.html
-│   │   ├── register.html
-│   │   ├── forgot-password.html
-│   │   ├── reset-password.html
-│   │   ├── notes.html            # mural de emoções
-│   │   ├── mood-history.html     # histórico de humor
-│   │   ├── dashboard.html        # hábitos e sequência de dias
-│   │   ├── agenda.html           # calendário
-│   │   ├── water.html            # controle de hidratação
-│   │   ├── groups.html           # grupos do usuário
-│   │   ├── group.html            # detalhe do grupo (membros e listas)
-│   │   ├── shared-list.html      # checklist da lista compartilhada
-│   │   └── shared-list-history.html  # histórico de conclusões da lista
-│   └── scripts/
-│       ├── sidebar.js            # navegação compartilhada (injetada em todas as páginas autenticadas)
-│       ├── mood-colors.js        # paleta de cores por emoção (compartilhada)
-│       └── ...                   # um script por página, mesmo nome do HTML
-├── docker-compose.yml
-├── .env.example              # modelo das variáveis de ambiente (copie para .env)
-├── scripts/backup.sh         # backup do banco
-└── .github/workflows/ci.yml  # testes e build a cada push
-```
+## Engineering notes
 
-## Configuração
+**Authorization.** Identity comes only from the JWT. Controllers never trust a `userId` sent by the client: `/user/{id}` routes return 403 for anyone else, resources owned by another user return 404, and group or list operations require membership (or ownership for changes). This is covered by integration tests that run two users against each other.
 
-Copie o arquivo de exemplo e preencha os valores:
+**Input and abuse protection.** Every request body is validated (sizes, e-mail format, 8-72 character passwords) and e-mails are normalized so accounts cannot be duplicated by letter case. nginx rate-limits login, sign-up, password recovery and group joining per client IP, and the API temporarily locks an e-mail after five failed logins. Errors are mapped to proper HTTP statuses by a global handler, without leaking internals.
+
+**Hardening.** The app refuses to start without a strong `JWT_SECRET`. nginx sends a Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`. The backend container runs as a non-root user, and every service restarts automatically.
+
+**Frontend without a toolchain.** The pages are plain HTML with Vue 2 templates. Internationalization is a small in-house module (dictionaries, `data-i18n` attributes and a Vue `$t` helper) instead of a library. The landing page's rotating sphere of mood faces is drawn with vanilla JavaScript: points placed on a sphere, projected to 2D, with spring physics reacting to mouse and touch.
+
+**Trade-offs.** Vue 2 compiles templates in the browser, so the CSP needs `'unsafe-eval'`. The JWT is kept in `localStorage`. The schema is managed by Hibernate (`ddl-auto=update`) rather than migrations.
+
+## Getting started
+
+Requirements: Docker with Compose.
 
 ```bash
-cp .env.example .env
-```
-
-O `.env.example` documenta todas as variáveis (banco, JWT, e-mail e URL pública). Pontos importantes:
-
-- `JWT_SECRET` é **obrigatório** e precisa ter no mínimo 32 caracteres aleatórios (`openssl rand -base64 48`). A aplicação se recusa a iniciar com um segredo ausente ou fraco. O token expira em 24 h (`JWT_EXPIRATION_MS`).
-- `DB_PASSWORD` deve ser uma senha forte e única. Não há senha padrão no código.
-- As variáveis `MAIL_*` alimentam o envio do e-mail de recuperação de senha; **sem elas o envio não funciona**. Para testes, um serviço como Mailtrap ou Ethereal evita disparar e-mails reais.
-- O Postgres fica acessível apenas em `127.0.0.1:5433` (administração local). Não exponha a porta do banco à internet.
-
-## Como executar
-
-### Via Docker (recomendado)
-
-Sobe todos os serviços com um único comando. O nginx serve o frontend na porta 8420 e encaminha as requisições de API para o backend.
-
-```bash
+cp .env.example .env      # then edit the values (see below)
 docker compose up -d --build
 ```
 
-Acompanhe os logs até a mensagem `Started MoodboardApplication`:
+Open `http://localhost:8420`. On first run the default moods are seeded automatically.
+
+| Variable | Purpose |
+|---|---|
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD` | PostgreSQL credentials (no defaults in the code) |
+| `JWT_SECRET` | Required, at least 32 random characters (`openssl rand -base64 48`) |
+| `JWT_EXPIRATION_MS` | Token lifetime, 24 h by default |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP for password recovery (it does not send without them) |
+| `FRONTEND_URL` | Public URL used in e-mailed links |
+
+Useful commands:
 
 ```bash
-docker compose logs -f backend
+docker compose logs -f backend            # wait for "Started MoodboardApplication"
+docker compose up -d --build frontend     # after editing files in frontend/
+docker compose down                       # stop, keep the data
+docker compose down -v                    # stop and delete the database volume
+./scripts/backup.sh                       # compressed pg_dump with retention (see the script header for cron)
 ```
 
-Acesse: `http://localhost:8420`
-
-Na primeira execução, as emoções padrão são inseridas automaticamente no banco.
-
-```bash
-# Derrubar os serviços mantendo os dados do banco
-docker compose down
-
-# Derrubar e apagar o volume do banco (dados perdidos)
-docker compose down -v
-
-# Rebuild de um serviço específico
-docker compose up -d --build backend
-```
-
-### Desenvolvimento local
-
-**Backend:**
+### Tests
 
 ```bash
 cd backend/moodboard
-./mvnw spring-boot:run
+mvn test
 ```
 
-**Frontend:**
+The suite runs against an in-memory H2 database, so it needs no running services, and it also runs on every push through GitHub Actions.
 
-O frontend não tem build step, é servido como arquivos estáticos. Para desenvolvimento local, basta um servidor HTTP simples apontando para a pasta `frontend/`:
+### Running the backend outside Docker
 
 ```bash
-cd frontend
-python -m http.server 8888
+docker compose up -d postgres
+set -a; source .env; set +a
+export DB_URL=jdbc:postgresql://localhost:5433/$DB_NAME
+cd backend/moodboard && mvn spring-boot:run     # listens on :8081 unless SERVER_PORT is set
 ```
 
-## Endpoints principais da API
+## API overview
 
-Todos os endpoints, exceto os de autenticação, exigem o header:
+All routes except the account ones require `Authorization: Bearer <token>`.
 
-```
-Authorization: Bearer <token>
-```
-
-| Recurso | Endpoints |
+| Resource | Routes |
 |---|---|
-| Usuários | `POST /api/users/register`, `POST /api/users/login`, `POST /api/users/forgot-password`, `POST /api/users/reset-password` |
-| Notas | `POST/GET/PUT/DELETE /api/notes`, `GET /api/notes/user/{userId}` |
-| Emoções | `GET /api/moods`, `GET /api/moods/user/{userId}?year=&month=` |
-| Hábitos | `GET/POST/DELETE /api/activities`, `POST /api/activities/{id}/complete`, `GET /api/activities/user/{userId}/streak`, `GET /api/activities/user/{userId}/completed-dates?year=&month=` |
-| Agenda | `GET/POST/PUT/DELETE /api/events`, `GET /api/events/user/{userId}?year=&month=` |
-| Água | `GET /api/water/user/{userId}`, `POST /api/water/increment`, `POST /api/water/decrement`, `GET /api/water/user/{userId}/history` |
-| Grupos | `GET /api/groups/user/{userId}`, `GET /api/groups/{groupId}`, `POST /api/groups`, `POST /api/groups/join`, `GET /api/groups/{groupId}/members` |
-| Listas compartilhadas | `GET /api/shared-lists/group/{groupId}`, `POST /api/shared-lists`, `GET /api/shared-lists/{listId}/items`, `POST /api/shared-lists/items`, `DELETE /api/shared-lists/items/{itemId}`, `POST /api/shared-lists/items/{itemId}/complete`, `DELETE /api/shared-lists/items/{itemId}/complete/today`, `GET /api/shared-lists/{listId}/history` |
+| Users | `POST /api/users/{register,login,forgot-password,reset-password}` |
+| Notes | `POST /api/notes`, `GET /api/notes/user/{id}`, `GET\|PUT\|DELETE /api/notes/{id}` |
+| Moods | `GET /api/moods`, `GET /api/moods/user/{id}?year=&month=` |
+| Habits | `GET /api/activities/user/{id}`, `POST /api/activities`, `DELETE /api/activities/{id}`, `POST /api/activities/{id}/complete`, `DELETE /api/activities/{id}/complete/today`, `GET /api/activities/user/{id}/{streak,completions}` |
+| Calendar | `GET /api/events/user/{id}?year=&month=`, `POST /api/events`, `PUT\|DELETE /api/events/{id}`, `PUT /api/events/reorder` |
+| Water | `GET /api/water/user/{id}`, `POST /api/water/{increment,decrement}`, `GET /api/water/user/{id}/history` |
+| Groups | `GET /api/groups/user/{id}`, `POST /api/groups`, `POST /api/groups/join`, `GET\|PUT\|DELETE /api/groups/{id}`, `GET /api/groups/{id}/members`, `DELETE /api/groups/{id}/members/{userId}` |
+| Shared lists | `GET /api/shared-lists/group/{id}`, `POST /api/shared-lists`, `GET\|PUT\|DELETE /api/shared-lists/{id}`, `GET /api/shared-lists/{id}/{items,history}`, `POST /api/shared-lists/items`, `PUT\|DELETE /api/shared-lists/items/{id}`, `POST\|DELETE /api/shared-lists/items/{id}/complete[/today]` |
 
-## Segurança
+## Project structure
 
-- **Autorização:** cada requisição usa o usuário do token JWT; o `userId` enviado pelo cliente é ignorado. Rotas `/user/{id}` respondem 403 para outro usuário, e recursos de outra pessoa (notas, eventos, atividades) respondem 404. Grupos e listas exigem ser membro (ou dono, para alterar/excluir).
-- **Validação:** todos os corpos de requisição são validados (tamanhos máximos, e-mail válido, senha de 8 a 72 caracteres); o e-mail é normalizado e único sem distinção de maiúsculas/minúsculas.
-- **Força bruta:** o nginx limita tentativas em login, cadastro, recuperação de senha e entrada em grupo (HTTP 429), e o backend bloqueia temporariamente um e-mail após 5 falhas de login seguidas. O limite usa o IP real do cliente via `CF-Connecting-IP` (faixas do Cloudflare e redes privadas em `frontend/cloudflare-realip.inc`; atualize as faixas do Cloudflare de tempos em tempos).
-- **Cabeçalhos:** CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` e `Permissions-Policy` no nginx. As bibliotecas (Vue, Bootstrap, ícones, SortableJS) são servidas localmente em `frontend/vendor/`, sem CDN. Limitação conhecida: o Vue 2 compila os templates no navegador e exige `'unsafe-eval'` na CSP.
-- **Containers:** backend sem root, reinício automático, banco só em `127.0.0.1`.
-- **Limitações conhecidas / próximos passos:** o token fica em `localStorage` (um cookie HttpOnly com refresh/revogação é o próximo passo), o esquema é gerido por `ddl-auto=update` (migrar para Flyway) e ainda não há verificação de e-mail nem 2FA.
-
-## Operação
-
-```bash
-./scripts/backup.sh          # backup do banco (pg_dump compactado) em ~/moodboard-backups, mantendo os 14 mais recentes
+```text
+backend/moodboard/            Spring Boot API (controller / service / repository / model / dto)
+  src/test/                   integration tests (access control, validation, login lockout)
+frontend/
+  index.html                  landing page
+  screen/                     one HTML page per feature
+  scripts/                    one script per page, plus i18n.js, lang/{en,pt}.js and sidebar.js
+  style/index.css             shared styles
+  vendor/                     Vue, Bootstrap, icons, SortableJS (served locally)
+  nginx.conf                  proxy, rate limiting and security headers
+scripts/backup.sh             database backup
+docker-compose.yml
+.github/workflows/ci.yml      tests and image builds on every push
 ```
 
-Agende o backup com cron (exemplo no cabeçalho do script). Os testes rodam com `cd backend/moodboard && mvn test` (banco H2 em memória) e a cada push no GitHub Actions (`.github/workflows/ci.yml`).
+## License
 
-## Backlog
-
-Funcionalidades planejadas para os próximos ciclos, ainda não implementadas:
-
-- Compartilhar histórico de humor entre membros de um grupo (só a emoção/cor, nunca o conteúdo da nota).
-- Compartilhar a constância (sequência de dias) de hábitos entre membros de um grupo (só o número, sem nomes ou quantidade de atividades).
-- Compartilhar meta e quantidade de água entre membros de um grupo — requer migrar a meta diária (hoje só em `localStorage`) para um campo persistido no backend.
-- Aviso in-app de "beba mais água" entre membros de um grupo, limitado a 1 notificação por dia por destinatário.
-
-## Licença
-
-Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](./LICENSE) para mais detalhes.
+MIT. See [LICENSE](LICENSE).
