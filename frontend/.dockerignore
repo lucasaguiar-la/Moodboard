@@ -1,3 +1,4 @@
-# Variantes do kit de logo que o site não usa (o PNG/ícones continuam no repositório)
+# Fontes do kit de logo que o site não usa em produção (os arquivos finais já estão na raiz ou em logo/svg)
+images/logo/bkp
+images/logo/icons
 images/logo/logo/png
-images/logo/app-icons

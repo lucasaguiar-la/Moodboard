@@ -1,7 +1,7 @@
 🇧🇷 [Leia em Português](README.pt-BR.md)
 
 <p align="left">
-  <img src="./frontend/images/logo/logo/png/moodboard-horizontal-colorido-600.png" alt="Moodboard" width="280">
+  <img src="./frontend/images/logo/logo/png/moodboard-horizontal.png" alt="Moodboard" width="280">
 </p>
 
 [![CI](https://github.com/lucasaguiar-la/Project-Diary/actions/workflows/ci.yml/badge.svg)](https://github.com/lucasaguiar-la/Project-Diary/actions/workflows/ci.yml)

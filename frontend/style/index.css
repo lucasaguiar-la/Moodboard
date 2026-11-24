@@ -112,7 +112,7 @@ body {
 
 .brand-logo {
     display: block;
-    height: 32px;
+    height: 40px;
     width: auto;
 }
 
@@ -298,7 +298,7 @@ body {
 }
 .mobile-brand img {
     display: block;
-    height: 28px;
+    height: 32px;
     width: auto;
 }
 .mobile-toggler {
@@ -474,7 +474,7 @@ body {
 .landing-nav,
 .landing-nav > .container { flex-wrap: nowrap; }
 @media (max-width: 400px) {
-    .brand-logo { height: 28px; }
+    .brand-logo { height: 34px; }
     /* só as bandeiras (o código fica no aria-label/title) */
     .navbar .lang-switch button span { display: none; }
     .navbar .lang-switch button { padding: 0.3rem 0.45rem; }
