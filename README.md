@@ -71,6 +71,7 @@ Open `http://localhost:8420`. On first run the default moods are seeded automati
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD` | PostgreSQL credentials (no defaults in the code) |
 | `JWT_SECRET` | Required, at least 32 random characters (`openssl rand -base64 48`) |
 | `JWT_EXPIRATION_MS` | Token lifetime, 24 h by default |
+| `JWT_REMEMBER_EXPIRATION_MS` | Token lifetime when "Remember me" is checked, 30 days by default |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP for password recovery (it does not send without them) |
 | `FRONTEND_URL` | Public URL used in e-mailed links |
 

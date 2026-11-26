@@ -71,6 +71,7 @@ Acesse `http://localhost:8420`. Na primeira execução, as emoções padrão sã
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Credenciais do PostgreSQL (sem valores padrão no código) |
 | `JWT_SECRET` | Obrigatório, no mínimo 32 caracteres aleatórios (`openssl rand -base64 48`) |
 | `JWT_EXPIRATION_MS` | Validade do token, 24 h por padrão |
+| `JWT_REMEMBER_EXPIRATION_MS` | Validade do token com "Lembrar de mim" marcado, 30 dias por padrão |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP da recuperação de senha (sem eles o e-mail não é enviado) |
 | `FRONTEND_URL` | URL pública usada nos links enviados por e-mail |
 

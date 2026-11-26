@@ -3,6 +3,7 @@ new Vue({
     data: {
         email: '',
         password: '',
+        rememberMe: false,
         errorMessage: ''
     },
     methods: {
@@ -10,7 +11,8 @@ new Vue({
             this.errorMessage = '';
             const loginData = {
                 email: this.email,
-                password: this.password
+                password: this.password,
+                rememberMe: this.rememberMe
             };
 
             fetch('/api/users/login', {

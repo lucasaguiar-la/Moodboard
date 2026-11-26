@@ -114,6 +114,7 @@
     "login.failed": "Login failed. Check your email and password.",
     "login.login_moodboard": "Log in - Moodboard",
     "login.registre_se": "Sign up",
+    "login.remember_me": "Remember me",
     "mood-history.at_time": "at {time}",
     "mood-history.distribuicao_de_humor": "Mood distribution",
     "mood-history.historico_de_humor": "Mood History",

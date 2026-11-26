@@ -21,6 +21,9 @@ public class JwtUtil {
     @Value("${jwt.expiration-ms}")
     private long expirationMs;
 
+    @Value("${jwt.remember-expiration-ms}")
+    private long rememberExpirationMs;
+
     /** Falha ao iniciar se o segredo estiver ausente, curto ou for o valor de exemplo do repositório. */
     @PostConstruct
     void validateSecret() {
@@ -31,12 +34,18 @@ public class JwtUtil {
     }
 
     public String generateToken(User user) {
+        return generateToken(user, false);
+    }
+
+    /** remember = true gera um token de longa duração ("lembrar de mim"). */
+    public String generateToken(User user, boolean remember) {
+        long lifetime = remember ? rememberExpirationMs : expirationMs;
         SecretKey key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         return Jwts.builder()
                 .subject(user.getEmail())
                 .claim("userId", user.getId())
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expirationMs))
+                .expiration(new Date(System.currentTimeMillis() + lifetime))
                 .signWith(key)
                 .compact();
     }

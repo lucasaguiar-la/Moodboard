@@ -218,6 +218,31 @@ class AccessControlIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /** Validade do token em segundos (exp - iat), lida do payload do JWT. */
+    private long lifetimeSeconds(String token) throws Exception {
+        byte[] payload = java.util.Base64.getUrlDecoder().decode(token.split("\\.")[1]);
+        JsonNode node = json.readTree(payload);
+        return node.get("exp").asLong() - node.get("iat").asLong();
+    }
+
+    @Test
+    void lembrarDeMim_geraTokenDeLongaDuracao() throws Exception {
+        String email = "lembrar" + UUID.randomUUID().toString().substring(0, 6) + "@teste.com";
+        register(email);
+
+        MvcResult normal = mvc.perform(post("/api/users/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
+                .andExpect(status().isOk()).andReturn();
+        MvcResult remembered = mvc.perform(post("/api/users/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\",\"rememberMe\":true}"))
+                .andExpect(status().isOk()).andReturn();
+
+        long shortLife = lifetimeSeconds(body(normal).get("token").asText());
+        long longLife = lifetimeSeconds(body(remembered).get("token").asText());
+        assertEquals(3600, shortLife);   // jwt.expiration-ms dos testes
+        assertEquals(7200, longLife);    // jwt.remember-expiration-ms dos testes
+    }
+
     @Test
     void loginBloqueiaAposVariasFalhas() throws Exception {
         String email = "forca" + UUID.randomUUID().toString().substring(0, 6) + "@teste.com";

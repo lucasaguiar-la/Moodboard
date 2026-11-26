@@ -15,4 +15,7 @@ public class LoginRequest {
     @NotBlank
     @Size(max = 72)
     private String password;
+
+    /** Sessão longa ("lembrar de mim"). Opcional; ausente = false. */
+    private boolean rememberMe;
 }

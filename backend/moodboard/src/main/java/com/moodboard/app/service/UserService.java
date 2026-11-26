@@ -83,7 +83,7 @@ public class UserService {
             throw ApiException.unauthorized("Credenciais inválidas.");
         }
         loginAttempts.recordSuccess(email);
-        String token = jwtUtil.generateToken(user);
+        String token = jwtUtil.generateToken(user, request.isRememberMe());
         return new LoginResponse(token, user.getId(), user.getFirstName(), user.getLastName());
     }
 
