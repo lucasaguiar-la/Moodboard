@@ -198,5 +198,7 @@
     "water.on_date": "Bottles on {date}",
     "water.today": "Bottles today",
     "water.ultimos_dias": "Recent days",
-    "water.unidade": "Unit"
+    "water.unidade": "Unit",
+    "water.ver_menos": "Show less",
+    "water.ver_todos": "Show all days"
 };

@@ -85,7 +85,7 @@
                             <p class="mb-0">{{ $t('water.nenhum_registro_nos_ultimos_dias') }}</p>
                         </div>
                         <ul class="list-group list-group-flush">
-                            <li v-for="entry in history" :key="entry.date"
+                            <li v-for="entry in visibleHistory" :key="entry.date"
                                 class="list-group-item d-flex justify-content-between px-0">
                                 <span>{{ formatDay(entry.date) }}</span>
                                 <span class="fw-semibold">{{ toLiters(entry.quantity) }}L
@@ -93,6 +93,11 @@
                                 </span>
                             </li>
                         </ul>
+                        <button v-if="hasMoreHistory" type="button" class="memories-toggle mt-3"
+                                @click="toggleHistory" :aria-expanded="historyOpen ? 'true' : 'false'">
+                            <span>{{ historyOpen ? $t('water.ver_menos') : $t('water.ver_todos') }}</span>
+                            <i class="bi" :class="historyOpen ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+                        </button>
                     </div>
                 </div>
             </div>

@@ -198,5 +198,7 @@
     "water.on_date": "Garrafas em {date}",
     "water.today": "Garrafas hoje",
     "water.ultimos_dias": "Últimos dias",
-    "water.unidade": "Unidade"
+    "water.unidade": "Unidade",
+    "water.ver_menos": "Ver menos",
+    "water.ver_todos": "Ver todos os dias"
 };
