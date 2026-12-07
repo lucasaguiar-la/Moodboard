@@ -42,6 +42,18 @@ public class WaterIntakeController {
         return ResponseEntity.ok(waterIntakeService.decrement(authUserId, parseOrToday(date)));
     }
 
+    @GetMapping("/user/{userId}/month")
+    public ResponseEntity<List<WaterResponse>> getMonth(@PathVariable int userId,
+                                                        @RequestParam int year,
+                                                        @RequestParam int month,
+                                                        @RequestAttribute("userId") Integer authUserId) {
+        AccessGuard.requireSelf(userId, authUserId);
+        if (month < 1 || month > 12) {
+            return ResponseEntity.badRequest().build();
+        }
+        return ResponseEntity.ok(waterIntakeService.getMonth(userId, year, month));
+    }
+
     @GetMapping("/user/{userId}/history")
     public ResponseEntity<List<WaterResponse>> getHistory(@PathVariable int userId,
                                                           @RequestParam(defaultValue = "7") int days,

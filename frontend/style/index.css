@@ -383,6 +383,27 @@ body {
     border-radius: 50%;
     background-color: #00ad76;
 }
+.cell-event-dot.done {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1.5px #00ad76;
+}
+.event-count-badge {
+    font-size: 0.55rem;
+    line-height: 1;
+    color: #6c757d;
+}
+.water-goal-badge {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    color: #4dabf7;
+    font-size: 0.7rem;
+    line-height: 1;
+}
+.event-done .event-title {
+    text-decoration: line-through;
+    color: #6c757d;
+}
 
 @media (max-width: 400px) {
     .calendar-cell {
@@ -403,6 +424,11 @@ body {
     .cell-event-dot {
         width: 5px;
         height: 5px;
+    }
+    .water-goal-badge {
+        bottom: 2px;
+        right: 2px;
+        font-size: 0.55rem;
     }
 }
 

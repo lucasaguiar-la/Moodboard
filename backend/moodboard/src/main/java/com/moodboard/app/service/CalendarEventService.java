@@ -53,6 +53,12 @@ public class CalendarEventService {
         return eventRepository.save(event);
     }
 
+    public CalendarEvent setCompleted(Long id, boolean completed, int authUserId) {
+        CalendarEvent event = findOwned(id, authUserId);
+        event.setCompleted(completed);
+        return eventRepository.save(event);
+    }
+
     @Transactional
     public void reorderEvents(List<Long> eventIds, int authUserId) {
         if (eventIds == null || eventIds.isEmpty()) return;

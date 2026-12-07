@@ -32,6 +32,9 @@ public class CalendarEvent {
     @Column(name = "sort_order")
     private Integer sortOrder;
 
+    @Column(name = "completed", nullable = false, columnDefinition = "boolean default false")
+    private boolean completed;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     @com.fasterxml.jackson.annotation.JsonIgnore

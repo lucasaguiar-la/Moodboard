@@ -74,9 +74,11 @@
                                 <div v-if="cell.mood" class="text-center lh-1 cell-mood-icon">
                                     <i class="bi mood-icon" :class="moodIcon(cell.mood.title)" :style="{ '--mood-color': moodColor(cell.mood.title) }" :title="moodLabel(cell.mood.title)"></i><span v-if="cell.moods.length > 1" class="mood-count-badge">+{{ cell.moods.length - 1 }}</span>
                                 </div>
-                                <div v-if="cell.events.length > 0" class="d-flex flex-wrap gap-1 mt-1">
-                                    <span v-for="(e, i) in cell.events.slice(0, 3)" :key="i" class="cell-event-dot"></span>
+                                <div v-if="cell.events.length > 0" class="d-flex flex-wrap align-items-center gap-1 mt-1" :class="{ 'pe-3': cell.waterGoalMet }">
+                                    <span v-for="(e, i) in cell.events.slice(0, 3)" :key="i" class="cell-event-dot" :class="{ done: e.completed }"></span>
+                                    <span v-if="cell.events.length > 3" class="event-count-badge">+{{ cell.events.length - 3 }}</span>
                                 </div>
+                                <i v-if="cell.waterGoalMet" class="bi bi-droplet-fill water-goal-badge" :title="$t('agenda.meta_de_agua_batida')"></i>
                             </div>
                         </div>
 
@@ -131,10 +133,14 @@
                                        @end="saveEventOrder">
                                 <li v-for="event in selectedDay.events" :key="event.id"
                                     class="list-group-item d-flex justify-content-between align-items-center px-0 py-1">
-                                    <span class="d-flex align-items-center">
+                                    <span class="d-flex align-items-center" :class="{ 'event-done': event.completed }">
                                         <i class="bi bi-grip-vertical drag-handle me-1" :title="$t('agenda.arraste_para_reordenar')"></i>
+                                        <input type="checkbox" class="form-check-input mt-0 me-2 flex-shrink-0" :checked="event.completed"
+                                               @change="toggleEventCompleted(event)"
+                                               :title="event.completed ? $t('agenda.marcar_como_nao_feito') : $t('agenda.marcar_como_feito')"
+                                               :aria-label="event.completed ? $t('agenda.marcar_como_nao_feito') : $t('agenda.marcar_como_feito')">
                                         <span v-if="event.eventTime" class="text-muted small me-2">{{ event.eventTime.substring(0, 5) }}</span>
-                                        <span>{{ event.title }}</span>
+                                        <span class="event-title">{{ event.title }}</span>
                                     </span>
                                     <span class="d-flex gap-1">
                                         <button class="btn btn-sm btn-outline-secondary py-0" @click="openEditEvent(event)">

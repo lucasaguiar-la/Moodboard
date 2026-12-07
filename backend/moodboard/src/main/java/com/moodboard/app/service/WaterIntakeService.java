@@ -59,6 +59,14 @@ public class WaterIntakeService {
         return new WaterResponse(saved.getId(), saved.getDate(), saved.getQuantity());
     }
 
+    public List<WaterResponse> getMonth(int userId, int year, int month) {
+        LocalDate start = LocalDate.of(year, month, 1);
+        LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
+        return waterIntakeRepository.findByUser_IdAndDateBetweenOrderByDateAsc(userId, start, end).stream()
+                .map(w -> new WaterResponse(w.getId(), w.getDate(), w.getQuantity()))
+                .toList();
+    }
+
     public List<WaterResponse> getHistory(int userId, int days) {
         return waterIntakeRepository.findByUser_IdOrderByDateDesc(userId).stream()
                 .limit(days)

@@ -93,6 +93,7 @@ class AccessControlIntegrationTest {
         mvc.perform(auth(get("/api/activities/user/" + idA + "/streak"), tokenB)).andExpect(status().isForbidden());
         mvc.perform(auth(get("/api/moods/user/" + idA), tokenB)).andExpect(status().isForbidden());
         mvc.perform(auth(get("/api/water/user/" + idA), tokenB)).andExpect(status().isForbidden());
+        mvc.perform(auth(get("/api/water/user/" + idA + "/month?year=2026&month=1"), tokenB)).andExpect(status().isForbidden());
         mvc.perform(auth(get("/api/groups/user/" + idA), tokenB)).andExpect(status().isForbidden());
         // o próprio usuário continua tendo acesso
         mvc.perform(auth(get("/api/notes/user/" + idA), tokenA)).andExpect(status().isOk());
@@ -131,11 +132,18 @@ class AccessControlIntegrationTest {
         mvc.perform(auth(put("/api/events/" + eventId), tokenB)
                         .content("{\"title\":\"x\",\"eventDate\":\"2026-03-11\"}")).andExpect(status().isNotFound());
         mvc.perform(auth(delete("/api/events/" + eventId), tokenB)).andExpect(status().isNotFound());
+        mvc.perform(auth(put("/api/events/" + eventId + "/completed"), tokenB).content("{\"completed\":true}"))
+                .andExpect(status().isNotFound());
         mvc.perform(auth(put("/api/events/reorder"), tokenB).content("{\"eventIds\":[" + eventId + "]}"))
                 .andExpect(status().isNotFound());
         // o evento é do A (userId do corpo foi ignorado)
         MvcResult listA = mvc.perform(auth(get("/api/events/user/" + idA + "?year=2026&month=3"), tokenA)).andReturn();
         assertEquals(1, body(listA).size());
+        assertEquals(false, body(listA).get(0).get("completed").asBoolean());
+        // o dono consegue marcar como feito
+        MvcResult done = mvc.perform(auth(put("/api/events/" + eventId + "/completed"), tokenA).content("{\"completed\":true}"))
+                .andExpect(status().isOk()).andReturn();
+        assertEquals(true, body(done).get("completed").asBoolean());
         MvcResult listB = mvc.perform(auth(get("/api/events/user/" + idB + "?year=2026&month=3"), tokenB)).andReturn();
         assertEquals(0, body(listB).size());
     }

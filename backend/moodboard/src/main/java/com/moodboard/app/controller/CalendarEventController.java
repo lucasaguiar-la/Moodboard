@@ -2,6 +2,7 @@ package com.moodboard.app.controller;
 
 import com.moodboard.app.dto.CalendarEventRequest;
 import com.moodboard.app.dto.CalendarEventUpdateRequest;
+import com.moodboard.app.dto.EventCompletedRequest;
 import com.moodboard.app.dto.ReorderEventsRequest;
 import com.moodboard.app.model.CalendarEvent;
 import com.moodboard.app.security.AccessGuard;
@@ -50,6 +51,13 @@ public class CalendarEventController {
                                                      @Valid @RequestBody CalendarEventUpdateRequest request,
                                                      @RequestAttribute("userId") Integer authUserId) {
         return ResponseEntity.ok(eventService.updateEvent(id, request, authUserId));
+    }
+
+    @PutMapping("/{id}/completed")
+    public ResponseEntity<CalendarEvent> setCompleted(@PathVariable Long id,
+                                                      @Valid @RequestBody EventCompletedRequest request,
+                                                      @RequestAttribute("userId") Integer authUserId) {
+        return ResponseEntity.ok(eventService.setCompleted(id, request.getCompleted(), authUserId));
     }
 
     @DeleteMapping("/{id}")

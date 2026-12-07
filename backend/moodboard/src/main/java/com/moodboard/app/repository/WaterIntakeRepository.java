@@ -12,4 +12,6 @@ public interface WaterIntakeRepository extends JpaRepository<WaterIntake, Long> 
     Optional<WaterIntake> findByUser_IdAndDate(int userId, LocalDate date);
 
     List<WaterIntake> findByUser_IdOrderByDateDesc(int userId);
+
+    List<WaterIntake> findByUser_IdAndDateBetweenOrderByDateAsc(int userId, LocalDate start, LocalDate end);
 }

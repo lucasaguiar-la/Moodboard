@@ -1,3 +1,5 @@
+const BOTTLE_LITERS = 0.5;
+
 new Vue({
     el: '#app',
     components: { draggable: window.vuedraggable },
@@ -7,6 +9,7 @@ new Vue({
         moodsByDate: {},
         eventsByDate: {},
         completionsByDate: {},
+        waterByDate: {},
         selectedDay: null,
         newEventTitle: '',
         newEventTime: '',
@@ -23,6 +26,10 @@ new Vue({
         this.loadMonthData();
     },
     computed: {
+        waterGoalBottles() {
+            const goal = parseFloat(localStorage.getItem('waterDailyGoalLiters'));
+            return (isNaN(goal) || goal <= 0 ? 2 : goal) / BOTTLE_LITERS;
+        },
         monthName() {
             const name = new Date(this.currentYear, this.currentMonth - 1, 1)
                 .toLocaleDateString(I18N.locale(), { month: 'long' });
@@ -48,7 +55,7 @@ new Vue({
                 const prevMonth = month - 1 === 0 ? 12 : month - 1;
                 const prevYear = month - 1 === 0 ? year - 1 : year;
                 const dateStr = `${prevYear}-${String(prevMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                cells.push({ day, dateStr, isCurrentMonth: false, isToday: false, mood: null, moods: [], events: [], completions: [], isStreakDay: false });
+                cells.push({ day, dateStr, isCurrentMonth: false, isToday: false, mood: null, moods: [], events: [], completions: [], isStreakDay: false, waterGoalMet: false });
             }
 
             // Days of current month
@@ -65,7 +72,8 @@ new Vue({
                     mood: moods.length ? moods[moods.length - 1] : null,
                     events: this.eventsByDate[dateStr] || [],
                     completions: completions,
-                    isStreakDay: completions.length > 0
+                    isStreakDay: completions.length > 0,
+                    waterGoalMet: (this.waterByDate[dateStr] || 0) >= this.waterGoalBottles
                 });
             }
 
@@ -75,7 +83,7 @@ new Vue({
                 const nextMonth = month + 1 === 13 ? 1 : month + 1;
                 const nextYear = month + 1 === 13 ? year + 1 : year;
                 const dateStr = `${nextYear}-${String(nextMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                cells.push({ day: d, dateStr, isCurrentMonth: false, isToday: false, mood: null, moods: [], events: [], completions: [], isStreakDay: false });
+                cells.push({ day: d, dateStr, isCurrentMonth: false, isToday: false, mood: null, moods: [], events: [], completions: [], isStreakDay: false, waterGoalMet: false });
             }
 
             return cells;
@@ -167,7 +175,18 @@ new Vue({
                 this.completionsByDate = map;
             });
 
-            Promise.all([moodsPromise, eventsPromise, completionsPromise]).catch(err => {
+            const waterPromise = fetch(`/api/water/user/${this.userId}/month?year=${y}&month=${m}`, {
+                headers: this.getAuthHeaders()
+            })
+            .then(res => this.handleFetch(res))
+            .then(res => res.json())
+            .then(data => {
+                const map = {};
+                data.forEach(w => { map[w.date] = w.quantity; });
+                this.waterByDate = map;
+            });
+
+            Promise.all([moodsPromise, eventsPromise, completionsPromise, waterPromise]).catch(err => {
                 this.errorMessage = err.message;
             });
         },
@@ -182,6 +201,7 @@ new Vue({
             this.moodsByDate = {};
             this.eventsByDate = {};
             this.completionsByDate = {};
+            this.waterByDate = {};
             this.loadMonthData();
         },
         nextMonth() {
@@ -195,6 +215,7 @@ new Vue({
             this.moodsByDate = {};
             this.eventsByDate = {};
             this.completionsByDate = {};
+            this.waterByDate = {};
             this.loadMonthData();
         },
         selectDay(cell) {
@@ -272,6 +293,20 @@ new Vue({
                 this.closeEventModal();
             })
             .catch(err => { this.errorMessage = err.message; });
+        },
+        toggleEventCompleted(event) {
+            const previous = !!event.completed;
+            this.$set(event, 'completed', !previous);
+            fetch(`/api/events/${event.id}/completed`, {
+                method: 'PUT',
+                headers: this.getAuthHeaders(),
+                body: JSON.stringify({ completed: !previous })
+            })
+            .then(res => this.handleFetch(res))
+            .catch(err => {
+                this.$set(event, 'completed', previous);
+                this.errorMessage = err.message;
+            });
         },
         saveEventOrder() {
             if (!this.selectedDay) return;
