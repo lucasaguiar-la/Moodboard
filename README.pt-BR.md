@@ -74,6 +74,7 @@ Acesse `http://localhost:8420`. Na primeira execução, as emoções padrão sã
 | `JWT_REMEMBER_EXPIRATION_MS` | Validade do token com "Lembrar de mim" marcado, 30 dias por padrão |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP da recuperação de senha (sem eles o e-mail não é enviado) |
 | `FRONTEND_URL` | URL pública usada nos links enviados por e-mail |
+| `APP_TIMEZONE` | Fuso que define o "hoje" de atividades e listas, `America/Sao_Paulo` por padrão |
 
 Comandos úteis:
 

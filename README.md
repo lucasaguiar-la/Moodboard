@@ -74,6 +74,7 @@ Open `http://localhost:8420`. On first run the default moods are seeded automati
 | `JWT_REMEMBER_EXPIRATION_MS` | Token lifetime when "Remember me" is checked, 30 days by default |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | SMTP for password recovery (it does not send without them) |
 | `FRONTEND_URL` | Public URL used in e-mailed links |
+| `APP_TIMEZONE` | Time zone that defines "today" for habits and lists, `America/Sao_Paulo` by default |
 
 Useful commands:
 

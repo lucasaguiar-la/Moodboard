@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 
 @RestController
@@ -19,7 +18,7 @@ public class WaterIntakeController {
     private WaterIntakeService waterIntakeService;
 
     private LocalDate parseOrToday(String date) {
-        return date != null ? LocalDate.parse(date) : LocalDate.now(ZoneId.of("America/Sao_Paulo"));
+        return date != null ? LocalDate.parse(date) : LocalDate.now();
     }
 
     @GetMapping("/user/{userId}")
